@@ -15,6 +15,14 @@
 
 ## 🌟 Why GTM Toolkit?
 
+### What’s New in 0.6.0
+- **The quick start works as documented.** `lint`, `audit` and `suggestions` now read `gtm.config.js`, and a post with an unquoted `date:` no longer fails.
+- **Rules that fit your site.** Categories are free unless you list them in `content.categories`. Keyword rules are skipped until you set `seo.keywords`.
+- **`fix` applies fixes.** Three are automatic: date format, read time, and an H1 in the body. The rest are listed as manual work.
+- **`init --yes`** sets a project up with no prompts, for CI and coding agents.
+- **`generate --meta`** writes `seo/meta-tags.json`.
+- See [CHANGELOG.md](CHANGELOG.md) for the full list.
+
 ### What’s New in 0.5.3
 - **Target audience briefs**: `gtm-toolkit init` now captures personas, jobs-to-be-done, and messaging resonance, saving everything to `reports/target-audience.md` so your audits stay aligned with the humans you serve.
 - **Report scaffolding**: `gtm-toolkit generate --all` auto-creates placeholders for competitors/keywords/target audience, keeping strategy docs in sync across repos.
@@ -27,7 +35,7 @@ Marketing teams and developers have been working in silos for too long. GTM Tool
 
 - **Content as Code**: Version-controlled marketing content with automated validation
 - **AI-Native**: Optional prompts for local assistants (Copilot, Cursor, Claude Desktop, Gemini, etc.) to drive intelligent content optimization
-- **SEO Guard Rails**: Automated compliance checking with 50+ proven SEO rules
+- **SEO Guard Rails**: Automated compliance checking with 16 SEO rules
 - **Developer-First**: CLI tools, Git hooks, and CI/CD integration
 - **Framework Agnostic**: Works with Next.js, Nuxt, Astro, or any custom setup
 
@@ -59,7 +67,7 @@ gtm-toolkit lint content/blog
 - **Keyword research** with search intent classification
 
 ### 🔍 Advanced SEO Engine
-- **50+ SEO rules** based on proven marketing practices
+- **16 SEO rules** covering frontmatter, structure, links, images and readability
 - **Real-time content scoring** with actionable suggestions
 - **Automated frontmatter validation** (title, meta, keywords, readability)
 - **Schema markup generation** for rich search results
@@ -135,7 +143,7 @@ const report = await client.generateSEOInsights({ days: 30 });
 | --- | --- |
 | `gtm-toolkit init` | Detects your framework, scaffolds `gtm.config.js`, and optionally installs recommended dependencies. |
 | `gtm-toolkit generate` | Writes `robots.txt`, `sitemap.xml`, and other SEO scaffolding for your framework. |
-| `gtm-toolkit lint` | Runs the 50+ SEO guard rails against Markdown content with console or JSON output. |
+| `gtm-toolkit lint` | Runs the 16 SEO guard rails against Markdown content with console or JSON output. |
 | `gtm-toolkit analyze` | Generates competitor, gap, and keyword prompts for local AI assistants. |
 | `gtm-toolkit suggestions` | Builds an execution plan combining lint findings with prompts for local AI assistants. |
 | `gtm-toolkit fix` | Applies auto-fixable issues from a plan, optionally reviewing each change interactively (includes local-AI prompts). |
@@ -220,7 +228,7 @@ GTM Toolkit implements proven SEO rules including:
 - ✅ **Date**: ISO format (YYYY-MM-DD)
 - ✅ **Category**: From allowed categories
 - ✅ **Summary**: 120-160 characters (meta description)
-- ✅ **Readtime**: Estimated reading time
+- ✅ **readTime**: Estimated reading time, e.g. "5 min read"
 
 ### Content Structure
 - ✅ **Single H1**: From frontmatter title only
@@ -358,7 +366,7 @@ npm run test:e2e        # End-to-end tests
 
 ### v0.1.0 - Current Release ✅
 - ✅ AI-ready integration layer for content optimization
-- ✅ 50+ SEO rules with automated linting
+- ✅ 16 SEO rules with automated linting
 - ✅ Google Search Console integration
 - ✅ Smart robots.txt and sitemap generation
 - ✅ CLI tools with interactive prompts

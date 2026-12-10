@@ -1,5 +1,5 @@
 
-## [0.6.0] - Unreleased
+## [0.6.0] - 2026-12-10
 
 ### Added
 - `init --yes` sets a project up without prompts, for CI and coding agents. It writes `gtm.config.js` from flags (`--site-url`, `--site-name`, `--content-path`, `--ga4-id`, `--posthog-key`, `--no-ai-bots`) and changes no other file. It refuses to run without a site URL.

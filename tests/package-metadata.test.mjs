@@ -27,3 +27,19 @@ test("the changelog has an entry for the version being published", () => {
   const changelog = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8")
   assert.ok(changelog.includes(`## [${pkg.version}]`), `CHANGELOG.md has no entry for ${pkg.version}`)
 })
+
+test("the README states the real number of lint rules", async () => {
+  // The README said "50+ SEO rules" while the linter had 16.
+  const { createRequire } = await import("node:module")
+  let rules
+  try {
+    rules = createRequire(import.meta.url)("../dist/core/seo-rules.js").SEO_RULES
+  } catch {
+    return // dist is not built; `npm test` builds it first
+  }
+  const readme = fs.readFileSync(path.join(root, "README.md"), "utf8")
+  const claims = [...readme.matchAll(/(\d+)\+? (?:proven )?SEO (?:rules|guard rails)/g)].map((m) => m[0])
+  assert.ok(claims.length >= 3, "the README still says how many rules there are")
+  for (const claim of claims) assert.match(claim, new RegExp(`^${rules.length} `), `"${claim}" but there are ${rules.length} rules`)
+  assert.equal(readme.includes(`What’s New in ${pkg.version}`), true, "the README has a section for the version being published")
+})
