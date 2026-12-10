@@ -1,0 +1,165 @@
+{
+  "label": "0.5.4",
+  "version": "0.5.4",
+  "kept": 10,
+  "total": 26,
+  "score": 38.5,
+  "results": [
+    {
+      "id": "setup-without-terminal",
+      "promise": "A project can be set up in CI or by a script, with no prompts",
+      "source": "README: \"Developer-First: CLI tools, Git hooks, and CI/CD integration\"",
+      "pass": false
+    },
+    {
+      "id": "lint-uses-config",
+      "promise": "lint uses the keywords in gtm.config.js",
+      "source": "README: \"Configurable SEO Keywords: Define your own primary and secondary keywords in gtm.config.js\"",
+      "pass": false
+    },
+    {
+      "id": "valid-post-passes",
+      "promise": "A post that follows the documented frontmatter has no errors",
+      "source": "Docs quick start, step 3",
+      "pass": false
+    },
+    {
+      "id": "unquoted-date",
+      "promise": "date: 2024-12-25, written without quotes, is a valid date",
+      "source": "Docs quick start, frontmatter template",
+      "pass": false
+    },
+    {
+      "id": "catches-short-title",
+      "promise": "lint flags a title that is too short",
+      "source": "README: \"Automated compliance checking\"",
+      "pass": true
+    },
+    {
+      "id": "catches-missing-alt",
+      "promise": "lint flags an image with no alt text",
+      "source": "README: SEO rules, \"Images have meaningful alt text\"",
+      "pass": true
+    },
+    {
+      "id": "catches-placeholder",
+      "promise": "lint flags placeholder text left in a post",
+      "source": "README: SEO rules, \"No placeholder links or lorem ipsum\"",
+      "pass": true
+    },
+    {
+      "id": "catches-no-internal-link",
+      "promise": "lint flags a post with no internal link",
+      "source": "README: SEO rules, \"At least one internal link\"",
+      "pass": true
+    },
+    {
+      "id": "json-is-json",
+      "promise": "--format json prints JSON that a program can parse as is",
+      "source": "README: \"console or JSON output\"",
+      "pass": false
+    },
+    {
+      "id": "exit-codes",
+      "promise": "--fail-on-error exits 1 when a post has an error and 0 when none does",
+      "source": "Docs: CI usage",
+      "pass": false
+    },
+    {
+      "id": "rule-count-is-true",
+      "promise": "The number of rules the README states is the number of rules that run",
+      "source": "README, feature list",
+      "pass": false
+    },
+    {
+      "id": "robots-from-config",
+      "promise": "robots.txt carries the sitemap address from the config",
+      "source": "README: \"Smart robots.txt\"",
+      "pass": true
+    },
+    {
+      "id": "robots-ai-switch",
+      "promise": "allowAIBots: false blocks AI crawlers, true lets them in",
+      "source": "README: \"robots.txt with AI bot controls\"",
+      "pass": true
+    },
+    {
+      "id": "robots-current-crawlers",
+      "promise": "The AI crawler controls cover the crawlers in use today: GPTBot, ClaudeBot, Google-Extended, PerplexityBot",
+      "source": "README: \"AI bot controls (GPT, Claude, Gemini, Bing)\"",
+      "pass": false
+    },
+    {
+      "id": "robots-well-formed",
+      "promise": "robots.txt has one group per crawler",
+      "source": "Implied by generating a robots.txt at all",
+      "pass": false
+    },
+    {
+      "id": "sitemap-lists-posts",
+      "promise": "sitemap.xml lists every post under the site's own domain",
+      "source": "Docs quick start: \"Builds public/sitemap.xml from static routes + markdown content\"",
+      "pass": true
+    },
+    {
+      "id": "sitemap-urls-exist",
+      "promise": "A post's address in the sitemap is the address the post is served at: its slug, or its file name",
+      "source": "Implied: a sitemap of addresses that do not exist is harmful",
+      "pass": false
+    },
+    {
+      "id": "never-overwrites",
+      "promise": "generate does not overwrite a robots.txt or sitemap.xml that already exists",
+      "source": "CLI output: \"Skipping to avoid overriding\"",
+      "pass": true
+    },
+    {
+      "id": "meta-template-written",
+      "promise": "generate --meta writes the template it reports",
+      "source": "Docs quick start: \"Adds a meta tags template when --meta is passed\"",
+      "pass": false
+    },
+    {
+      "id": "audit-agrees-with-lint",
+      "promise": "audit and lint report the same number of issues for the same content",
+      "source": "Both describe themselves as running the SEO rules",
+      "pass": true
+    },
+    {
+      "id": "suggestions-writes-plan",
+      "promise": "suggestions writes a plan to fix-execution-plan.md",
+      "source": "CLI help",
+      "pass": true
+    },
+    {
+      "id": "dry-run-is-dry",
+      "promise": "fix --dry-run changes no file",
+      "source": "CLI help",
+      "pass": false
+    },
+    {
+      "id": "fix-applies-fixes",
+      "promise": "suggestions followed by fix repairs what it calls auto-fixable",
+      "source": "README: \"fix: Apply fixes\"",
+      "pass": false
+    },
+    {
+      "id": "fix-reports-failures",
+      "promise": "fix says so, and exits non-zero, when it could not apply a fix",
+      "source": "Implied by a command that reports results",
+      "pass": false
+    },
+    {
+      "id": "gap-prompt-knows-content",
+      "promise": "analyze --gaps builds its prompt from the content you already have",
+      "source": "CLI: \"Identify opportunities across your own content footprint\"",
+      "pass": false
+    },
+    {
+      "id": "no-stack-traces",
+      "promise": "Normal use prints no stack trace",
+      "source": "Implied",
+      "pass": false
+    }
+  ]
+}

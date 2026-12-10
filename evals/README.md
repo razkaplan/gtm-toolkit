@@ -1,0 +1,22 @@
+# Evals
+
+Two questions, each answered by something that runs.
+
+## 1. Does the toolkit keep its promises?
+
+`evals/promise/` lists every promise the README and the docs make and checks each one by running the CLI in a throwaway project. A promise passes or fails; the score is the share kept.
+
+```bash
+npm run build
+node evals/promise/run.mjs                      # this checkout
+node evals/promise/run.mjs --package <dir>      # any installed copy, e.g. node_modules/gtm-toolkit
+```
+
+| Version | Promises kept | Score |
+|---|---|---|
+| 0.5.4 (published) | 10 of 26 | 38.5% |
+| 0.6.0 (before the eval existed) | 22 of 26 | 84.6% |
+
+Results for each run are in `evals/promise/results/`.
+
+Adding a promise: add an entry to `PROMISES` in `promises.mjs` with the sentence being promised, where it is promised, and a check. Write the check before the fix.

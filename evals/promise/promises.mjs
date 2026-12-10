@@ -1,0 +1,333 @@
+// The promise eval: every promise the README and the docs make about
+// gtm-toolkit, as a check that runs the CLI in a throwaway project.
+//
+// It runs against any version, so a published release and a local build can
+// be scored on the same scale:
+//
+//   node evals/promise/run.mjs --label local
+//   node evals/promise/run.mjs --package /path/to/node_modules/gtm-toolkit --label 0.5.4
+//
+// A promise passes or fails; there is no partial credit. The score is the
+// share of promises kept.
+import { spawnSync } from "node:child_process"
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+
+export const CONFIG = {
+  framework: "nextjs",
+  analytics: {},
+  seo: { siteName: "Acme Docs", siteUrl: "https://acme.test", defaultTitle: "Acme Docs", defaultDescription: "Docs for Acme.", keywords: ["release checklist"] },
+  content: { contentPath: "content", blogPath: "content/blog", outputPath: "public" },
+  robots: { allowAIBots: true, customRules: [], sitemapUrl: "https://acme.test/sitemap.xml" },
+  geo: { enabled: true, optimizeForAI: true, structuredData: true },
+}
+
+export const GOOD_POST = `---
+title: "A Release Checklist That Keeps Your Content Honest"
+date: 2024-12-25
+category: "playbooks"
+summary: "A five-minute walkthrough of the release checklist we run on every post before it ships, and the mistakes it catches for us."
+readTime: "6 min read"
+---
+
+Every post we publish goes through a release checklist first. It takes five minutes and it catches the mistakes we used to ship.
+
+## What the checklist covers
+
+The list is short. It checks the title, the summary, the date and the links. See [the full list](/docs/checklist) for each rule.
+
+## Why it is worth five minutes
+
+A broken link or a missing summary costs more to fix after launch than before it.
+`
+const FILE = "2024-12-25-release-checklist.md"
+
+export function harness(packageDir) {
+  const cli = path.join(packageDir, "dist", "cli.js")
+  const project = (config = CONFIG, posts = { [FILE]: GOOD_POST }) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gtm-promise-"))
+    if (config) fs.writeFileSync(path.join(dir, "gtm.config.js"), `module.exports = ${JSON.stringify(config, null, 2)};`)
+    fs.mkdirSync(path.join(dir, "content", "blog"), { recursive: true })
+    for (const [name, body] of Object.entries(posts)) fs.writeFileSync(path.join(dir, "content", "blog", name), body)
+    return dir
+  }
+  const run = (dir, ...args) => {
+    const r = spawnSync(process.execPath, [cli, ...args], { cwd: dir, encoding: "utf8", env: { ...process.env, FORCE_COLOR: "0", NO_COLOR: "1" }, input: "", timeout: 60000 })
+    return { status: r.status, stdout: r.stdout ?? "", stderr: r.stderr ?? "", all: `${r.stdout ?? ""}\n${r.stderr ?? ""}` }
+  }
+  // Findings for one file, whatever else the CLI prints around the JSON.
+  const lint = (dir) => {
+    const out = run(dir, "lint", "content/blog", "--format", "json").stdout
+    const start = out.indexOf("[")
+    const report = JSON.parse(out.slice(start))
+    return report[0].findings
+  }
+  const failedRules = (dir) => lint(dir).filter((f) => !f.passed).map((f) => f.rule)
+  const read = (dir, ...p) => fs.readFileSync(path.join(dir, ...p), "utf8")
+  const readme = fs.existsSync(path.join(packageDir, "README.md")) ? fs.readFileSync(path.join(packageDir, "README.md"), "utf8") : ""
+  return { project, run, lint, failedRules, read, readme, post: (edit) => ({ [FILE]: edit(GOOD_POST) }), file: (dir) => path.join(dir, "content", "blog", FILE) }
+}
+
+const has = (list, rule) => list.includes(rule)
+
+export const PROMISES = [
+  {
+    id: "setup-without-terminal",
+    promise: "A project can be set up in CI or by a script, with no prompts",
+    source: 'README: "Developer-First: CLI tools, Git hooks, and CI/CD integration"',
+    check: (h) => {
+      const dir = h.project(null)
+      const r = h.run(dir, "init", "--yes", "--skip-install", "--site-url", "https://acme.test")
+      return r.status === 0 && fs.existsSync(path.join(dir, "gtm.config.js")) && h.read(dir, "gtm.config.js").includes("https://acme.test")
+    },
+  },
+  {
+    id: "lint-uses-config",
+    promise: "lint uses the keywords in gtm.config.js",
+    source: 'README: "Configurable SEO Keywords: Define your own primary and secondary keywords in gtm.config.js"',
+    check: (h) => {
+      const dir = h.project({ ...CONFIG, seo: { ...CONFIG.seo, keywords: ["zebra crossing"] } })
+      const out = h.run(dir, "lint", "content/blog").all
+      return out.includes("zebra crossing") && !/Cannot find module|Failed to load config/.test(out)
+    },
+  },
+  {
+    id: "valid-post-passes",
+    promise: "A post that follows the documented frontmatter has no errors",
+    source: "Docs quick start, step 3",
+    check: (h) => {
+      const dir = h.project()
+      return h.run(dir, "lint", "content/blog", "--fail-on-error").status === 0 && h.lint(dir).filter((f) => !f.passed && f.severity === "error").length === 0
+    },
+  },
+  {
+    id: "unquoted-date",
+    promise: "date: 2024-12-25, written without quotes, is a valid date",
+    source: "Docs quick start, frontmatter template",
+    check: (h) => !has(h.failedRules(h.project()), "SEO-002") && !has(h.failedRules(h.project()), "SEO-006"),
+  },
+  {
+    id: "catches-short-title",
+    promise: "lint flags a title that is too short",
+    source: 'README: "Automated compliance checking"',
+    check: (h) => has(h.failedRules(h.project(CONFIG, h.post((p) => p.replace("A Release Checklist That Keeps Your Content Honest", "Release checklist")))), "SEO-001"),
+  },
+  {
+    id: "catches-missing-alt",
+    promise: "lint flags an image with no alt text",
+    source: 'README: SEO rules, "Images have meaningful alt text"',
+    check: (h) => has(h.failedRules(h.project(CONFIG, h.post((p) => p + "\n![](/img/chart.png)\n"))), "SEO-020"),
+  },
+  {
+    id: "catches-placeholder",
+    promise: "lint flags placeholder text left in a post",
+    source: 'README: SEO rules, "No placeholder links or lorem ipsum"',
+    check: (h) => has(h.failedRules(h.project(CONFIG, h.post((p) => p + "\nLorem ipsum dolor sit amet.\n"))), "SEO-031"),
+  },
+  {
+    id: "catches-no-internal-link",
+    promise: "lint flags a post with no internal link",
+    source: 'README: SEO rules, "At least one internal link"',
+    check: (h) => has(h.failedRules(h.project(CONFIG, h.post((p) => p.replace("See [the full list](/docs/checklist) for each rule.", "See the full list for each rule.")))), "SEO-013"),
+  },
+  {
+    id: "json-is-json",
+    promise: "--format json prints JSON that a program can parse as is",
+    source: 'README: "console or JSON output"',
+    check: (h) => {
+      try {
+        return Array.isArray(JSON.parse(h.run(h.project(), "lint", "content/blog", "--format", "json").stdout))
+      } catch {
+        return false
+      }
+    },
+  },
+  {
+    id: "exit-codes",
+    promise: "--fail-on-error exits 1 when a post has an error and 0 when none does",
+    source: "Docs: CI usage",
+    check: (h) => {
+      const bad = h.project(CONFIG, h.post((p) => p.replace("A Release Checklist That Keeps Your Content Honest", "Short")))
+      return h.run(bad, "lint", "content/blog", "--fail-on-error").status === 1 && h.run(h.project(), "lint", "content/blog", "--fail-on-error").status === 0
+    },
+  },
+  {
+    id: "rule-count-is-true",
+    promise: "The number of rules the README states is the number of rules that run",
+    source: "README, feature list",
+    check: (h) => {
+      const claims = [...h.readme.matchAll(/(\d+)\+? (?:proven )?SEO (?:rules|guard rails)/g)].map((m) => Number(m[1]))
+      const actual = h.lint(h.project()).length
+      return claims.length > 0 && claims.every((n) => n === actual) && !/\d+\+ (?:proven )?SEO (?:rules|guard rails)/.test(h.readme)
+    },
+  },
+  {
+    id: "robots-from-config",
+    promise: "robots.txt carries the sitemap address from the config",
+    source: 'README: "Smart robots.txt"',
+    check: (h) => {
+      const dir = h.project()
+      h.run(dir, "generate", "--robots")
+      return /^Sitemap: https:\/\/acme\.test\/sitemap\.xml$/m.test(h.read(dir, "public", "robots.txt"))
+    },
+  },
+  {
+    id: "robots-ai-switch",
+    promise: "allowAIBots: false blocks AI crawlers, true lets them in",
+    source: 'README: "robots.txt with AI bot controls"',
+    check: (h) => {
+      const closed = h.project({ ...CONFIG, robots: { ...CONFIG.robots, allowAIBots: false } })
+      h.run(closed, "generate", "--robots")
+      const open = h.project()
+      h.run(open, "generate", "--robots")
+      return /User-agent: GPTBot\nDisallow: \/\n/.test(h.read(closed, "public", "robots.txt")) && !/User-agent: GPTBot\nDisallow: \/\n/.test(h.read(open, "public", "robots.txt"))
+    },
+  },
+  {
+    id: "robots-current-crawlers",
+    promise: "The AI crawler controls cover the crawlers in use today: GPTBot, ClaudeBot, Google-Extended, PerplexityBot",
+    source: 'README: "AI bot controls (GPT, Claude, Gemini, Bing)"',
+    check: (h) => {
+      const dir = h.project({ ...CONFIG, robots: { ...CONFIG.robots, allowAIBots: false } })
+      h.run(dir, "generate", "--robots")
+      const robots = h.read(dir, "public", "robots.txt")
+      return ["GPTBot", "ClaudeBot", "Google-Extended", "PerplexityBot"].every((bot) => new RegExp(`User-agent: ${bot}\\nDisallow: /`).test(robots))
+    },
+  },
+  {
+    id: "robots-well-formed",
+    promise: "robots.txt has one group per crawler",
+    source: "Implied by generating a robots.txt at all",
+    check: (h) => {
+      const dir = h.project()
+      h.run(dir, "generate", "--robots")
+      const agents = [...h.read(dir, "public", "robots.txt").matchAll(/^User-agent: (.+)$/gm)].map((m) => m[1])
+      return new Set(agents).size === agents.length
+    },
+  },
+  {
+    id: "sitemap-lists-posts",
+    promise: "sitemap.xml lists every post under the site's own domain",
+    source: 'Docs quick start: "Builds public/sitemap.xml from static routes + markdown content"',
+    check: (h) => {
+      const dir = h.project(CONFIG, { [FILE]: GOOD_POST, "2025-01-10-second-post.md": GOOD_POST.replace("2024-12-25", "2025-01-10") })
+      h.run(dir, "generate", "--sitemap")
+      const xml = h.read(dir, "public", "sitemap.xml")
+      const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+      return locs.every((l) => l.startsWith("https://acme.test")) && locs.filter((l) => l.includes("/blog/") && l !== "https://acme.test/blog/").length === 2
+    },
+  },
+  {
+    id: "sitemap-urls-exist",
+    promise: "A post's address in the sitemap is the address the post is served at: its slug, or its file name",
+    source: "Implied: a sitemap of addresses that do not exist is harmful",
+    check: (h) => {
+      const dir = h.project(CONFIG, { [FILE]: GOOD_POST, "2025-01-10-has-slug.md": GOOD_POST.replace("2024-12-25", "2025-01-10").replace('readTime:', 'slug: "custom-address"\nreadTime:') })
+      h.run(dir, "generate", "--sitemap")
+      const xml = h.read(dir, "public", "sitemap.xml")
+      return xml.includes("<loc>https://acme.test/blog/2024-12-25-release-checklist</loc>") && xml.includes("<loc>https://acme.test/blog/custom-address</loc>")
+    },
+  },
+  {
+    id: "never-overwrites",
+    promise: "generate does not overwrite a robots.txt or sitemap.xml that already exists",
+    source: "CLI output: \"Skipping to avoid overriding\"",
+    check: (h) => {
+      const dir = h.project()
+      fs.mkdirSync(path.join(dir, "public"))
+      fs.writeFileSync(path.join(dir, "public", "robots.txt"), "mine\n")
+      h.run(dir, "generate", "--all")
+      return h.read(dir, "public", "robots.txt") === "mine\n"
+    },
+  },
+  {
+    id: "meta-template-written",
+    promise: "generate --meta writes the template it reports",
+    source: 'Docs quick start: "Adds a meta tags template when --meta is passed"',
+    check: (h) => {
+      const dir = h.project()
+      const before = new Set(walk(dir))
+      const r = h.run(dir, "generate", "--meta")
+      const created = walk(dir).filter((f) => !before.has(f) && !f.includes("reports"))
+      return r.status === 0 && created.some((f) => /meta/i.test(f) && fs.readFileSync(f, "utf8").includes("Acme Docs"))
+    },
+  },
+  {
+    id: "audit-agrees-with-lint",
+    promise: "audit and lint report the same number of issues for the same content",
+    source: "Both describe themselves as running the SEO rules",
+    check: (h) => {
+      const dir = h.project(CONFIG, h.post((p) => p.replace("A Release Checklist That Keeps Your Content Honest", "Short")))
+      const m = h.run(dir, "audit", "--content").all.match(/(\d+) files?, (\d+) issues?/)
+      return Boolean(m) && Number(m[2]) === h.failedRules(dir).length
+    },
+  },
+  {
+    id: "suggestions-writes-plan",
+    promise: "suggestions writes a plan to fix-execution-plan.md",
+    source: "CLI help",
+    check: (h) => {
+      const dir = h.project(CONFIG, h.post((p) => p.replace('readTime: "6 min read"\n', "")))
+      return h.run(dir, "suggestions", "content", "--no-ai").status === 0 && fs.existsSync(path.join(dir, "fix-execution-plan.md"))
+    },
+  },
+  {
+    id: "dry-run-is-dry",
+    promise: "fix --dry-run changes no file",
+    source: "CLI help",
+    check: (h) => {
+      const dir = h.project(CONFIG, h.post((p) => p.replace("date: 2024-12-25", 'date: "December 25, 2024"')))
+      const before = h.read(dir, "content", "blog", FILE)
+      h.run(dir, "suggestions", "content", "--no-ai")
+      const r = h.run(dir, "fix", "content", "--dry-run", "--auto")
+      return r.status === 0 && h.read(dir, "content", "blog", FILE) === before
+    },
+  },
+  {
+    id: "fix-applies-fixes",
+    promise: "suggestions followed by fix repairs what it calls auto-fixable",
+    source: 'README: "fix: Apply fixes"',
+    check: (h) => {
+      const dir = h.project(CONFIG, h.post((p) => p.replace("date: 2024-12-25", 'date: "December 25, 2024"')))
+      h.run(dir, "suggestions", "content", "--no-ai")
+      h.run(dir, "fix", "content", "--auto")
+      return /^date: "?2024-12-25"?$/m.test(h.read(dir, "content", "blog", FILE)) && !has(h.failedRules(dir), "SEO-002")
+    },
+  },
+  {
+    id: "fix-reports-failures",
+    promise: "fix says so, and exits non-zero, when it could not apply a fix",
+    source: "Implied by a command that reports results",
+    check: (h) => {
+      const dir = h.project(CONFIG, h.post((p) => p.replace("date: 2024-12-25", 'date: "03/04/2024"')))
+      const before = h.read(dir, "content", "blog", FILE)
+      h.run(dir, "suggestions", "content", "--no-ai")
+      const r = h.run(dir, "fix", "content", "--auto")
+      return r.status !== 0 && /Failed: 1/.test(r.all) && h.read(dir, "content", "blog", FILE) === before
+    },
+  },
+  {
+    id: "gap-prompt-knows-content",
+    promise: "analyze --gaps builds its prompt from the content you already have",
+    source: 'CLI: "Identify opportunities across your own content footprint"',
+    check: (h) => {
+      const out = h.run(h.project(), "analyze", "--gaps").all
+      return /Release Checklist/i.test(out) && !/no topics recorded/i.test(out)
+    },
+  },
+  {
+    id: "no-stack-traces",
+    promise: "Normal use prints no stack trace",
+    source: "Implied",
+    check: (h) => {
+      const dir = h.project()
+      const out = ["lint content/blog", "audit --all", "suggestions content --no-ai", "generate --all"].map((c) => h.run(dir, ...c.split(" ")).all).join("\n")
+      return !/Require stack|^\s+at .*\(.*:\d+:\d+\)/m.test(out)
+    },
+  },
+]
+
+function walk(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.name === "node_modules" ? [] : e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]))
+}
