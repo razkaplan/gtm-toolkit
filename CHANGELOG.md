@@ -1,4 +1,9 @@
 
+## [0.5.4] - 2026-12-10
+
+### Package metadata
+- `homepage` now points to the product site, https://www.gtmascode.dev/toolkit, where the docs live. `repository` still points to the source on GitHub. No code changes.
+
 ## [Unreleased] - 2025-10-23
 
 ### Major Features
