@@ -176,6 +176,9 @@ export const SEO_RULES: SEOLintRule[] = [
       // Check for keywords in summary
       const summaryLower = frontmatter.summary.toLowerCase();
       const { primary, secondary } = getKeywords(frontmatter._options);
+      if (primary.length + secondary.length === 0) {
+        return { passed: true, message: `Summary validated: ${summaryLength} chars (no keywords configured)` };
+      }
       const hasKeywords = [...primary, ...secondary].some((keyword: string) =>
         summaryLower.includes(keyword.toLowerCase())
       );

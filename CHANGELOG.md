@@ -1,6 +1,9 @@
 
 ## [0.6.0] - Unreleased
 
+### Added
+- `init --yes` sets a project up without prompts, for CI and coding agents. It writes `gtm.config.js` from flags (`--site-url`, `--site-name`, `--content-path`, `--ga4-id`, `--posthog-key`, `--no-ai-bots`) and changes no other file. It refuses to run without a site URL.
+
 ### Fixed
 - `lint`, `audit` and `suggestions` now read `gtm.config.js`. The file was looked up as a package name and never found, so `lint` printed a stack trace and every project was linted with built-in defaults.
 - An unquoted `date: 2024-12-25` no longer fails the date and filename rules (SEO-002, SEO-006).
