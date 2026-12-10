@@ -1,8 +1,8 @@
 {
   "label": "0.6.0",
   "version": "0.6.0",
-  "kept": 26,
-  "total": 26,
+  "kept": 27,
+  "total": 27,
   "score": 100,
   "results": [
     {
@@ -50,6 +50,12 @@
     {
       "id": "catches-no-internal-link",
       "promise": "lint flags a post with no internal link",
+      "source": "README: SEO rules, \"At least one internal link\"",
+      "pass": true
+    },
+    {
+      "id": "image-is-not-a-link",
+      "promise": "An image is not counted as an internal link",
       "source": "README: SEO rules, \"At least one internal link\"",
       "pass": true
     },
