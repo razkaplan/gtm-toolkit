@@ -181,7 +181,7 @@ async function showDryRunPreview(fixes: FixSuggestion[], ctx: FixContext = {}): 
       continue;
     }
     const before = working.get(fix.file) ?? (await fs.readFile(fix.file, 'utf-8'));
-    const after = applyAutoFixToContent(before, ruleOfFix(fix), ctx);
+    const after = applyAutoFixToContent(before, ruleOfFix(fix), { ...ctx, fileName: path.basename(fix.file) });
     if (after === null) {
       console.log(`   ${chalk.red('Cannot be applied automatically:')} ${fix.suggestion}`);
       continue;
@@ -313,7 +313,7 @@ async function executeFixes(fixes: FixSuggestion[], ctx: FixContext = {}, lintOp
         alreadyFixed++;
         continue;
       }
-      const updated = applyAutoFixToContent(content, rule, ctx);
+      const updated = applyAutoFixToContent(content, rule, { ...ctx, fileName: path.basename(fix.file) });
       if (updated === null) {
         results.failed.push(fix);
         continue;
