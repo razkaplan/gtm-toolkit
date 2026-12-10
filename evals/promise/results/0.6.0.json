@@ -1,8 +1,8 @@
 {
   "label": "0.6.0",
   "version": "0.6.0",
-  "kept": 27,
-  "total": 27,
+  "kept": 31,
+  "total": 31,
   "score": 100,
   "results": [
     {
@@ -63,6 +63,24 @@
       "id": "json-is-json",
       "promise": "--format json prints JSON that a program can parse as is",
       "source": "README: \"console or JSON output\"",
+      "pass": true
+    },
+    {
+      "id": "compact-output",
+      "promise": "--format compact prints one line per problem, nothing for a clean file, and one summary line",
+      "source": "README: \"Working with a coding agent\"",
+      "pass": true
+    },
+    {
+      "id": "guide-command",
+      "promise": "gtm-toolkit guide prints a short working guide: the check and fix loop, every rule, and which rules fix themselves",
+      "source": "README: \"Working with a coding agent\"",
+      "pass": true
+    },
+    {
+      "id": "fix-is-rerunnable",
+      "promise": "fix can be run again after it has fixed things, with or without a plan on disk, and reports nothing left to do",
+      "source": "README: \"Working with a coding agent\"",
       "pass": true
     },
     {
@@ -159,6 +177,12 @@
       "id": "gap-prompt-knows-content",
       "promise": "analyze --gaps builds its prompt from the content you already have",
       "source": "CLI: \"Identify opportunities across your own content footprint\"",
+      "pass": true
+    },
+    {
+      "id": "no-runtime-noise",
+      "promise": "Commands print no Node deprecation warnings",
+      "source": "Implied: output a script or an agent reads should carry only the result",
       "pass": true
     },
     {

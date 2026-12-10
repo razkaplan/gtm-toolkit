@@ -15,12 +15,25 @@
 
 ## 🌟 Why GTM Toolkit?
 
+### Working with a coding agent
+
+An agent can run the whole check-and-fix loop in three commands and read the result in a few lines.
+
+```bash
+gtm-toolkit guide                               # the workflow and every rule, on one screen
+gtm-toolkit lint content --format compact       # one line per problem, nothing for clean files
+gtm-toolkit fix content --auto                  # applies the mechanical fixes; safe to run again
+```
+
+`evals/` holds two evals: one that checks every promise in this README against the CLI, and one that gives the same content task to an agent with the toolkit, with a marketing skill, and with neither, and records tokens, cost and accuracy.
+
 ### What’s New in 0.6.0
 - **The quick start works as documented.** `lint`, `audit` and `suggestions` now read `gtm.config.js`, and a post with an unquoted `date:` no longer fails.
 - **Rules that fit your site.** Categories are free unless you list them in `content.categories`. Keyword rules are skipped until you set `seo.keywords`.
 - **`fix` applies fixes.** Three are automatic: date format, read time, and an H1 in the body. The rest are listed as manual work.
 - **`init --yes`** sets a project up with no prompts, for CI and coding agents.
 - **`generate --meta`** writes `seo/meta-tags.json`.
+- **Built for agents too.** `guide`, `lint --format compact`, and a `fix` that can be run twice.
 - See [CHANGELOG.md](CHANGELOG.md) for the full list.
 
 ### What’s New in 0.5.3

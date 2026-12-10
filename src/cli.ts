@@ -1,5 +1,16 @@
 #!/usr/bin/env node
 
+// A dependency still loads Node's built-in punycode module, and Node answers
+// with a two-line deprecation warning (DEP0040) on every run. It says nothing
+// about the user's project, so it is dropped. Other warnings pass through.
+const emitWarning = process.emitWarning.bind(process);
+process.emitWarning = ((warning: unknown, ...rest: unknown[]) => {
+  const first = rest[0] as { code?: string } | string | undefined;
+  const code = typeof first === 'object' && first !== null ? first.code : rest[1];
+  if (code === 'DEP0040') return;
+  return (emitWarning as (...args: unknown[]) => void)(warning, ...rest);
+}) as typeof process.emitWarning;
+
 import { Command } from 'commander';
 import chalk from 'chalk';
 import { initCommand } from './commands/init';
@@ -9,6 +20,7 @@ import { auditCommand } from './commands/audit';
 import { createSuggestionsCommand } from './commands/suggestions';
 import { createFixCommand } from './commands/fix';
 import { createLintCommand } from './commands/lint';
+import { buildGuide } from './core/guide';
 
 const program = new Command();
 const version = require('../package.json').version as string;
@@ -26,8 +38,11 @@ ${chalk.gray('Continuous Marketing Automation')}
 
 // Machine-readable output must be the only thing on stdout.
 const argv = process.argv.slice(2);
-const wantsJson = argv.some((arg, i) => arg === '--format=json' || (arg === 'json' && ['--format', '-f'].includes(argv[i - 1])));
-if (!wantsJson) {
+const machineFormats = ['json', 'compact'];
+const wantsPlainOutput =
+  argv[0] === 'guide' ||
+  argv.some((arg, i) => machineFormats.some(f => arg === `--format=${f}`) || (machineFormats.includes(arg) && ['--format', '-f'].includes(argv[i - 1])));
+if (!wantsPlainOutput) {
   console.log(banner);
 }
 
@@ -72,6 +87,15 @@ program
   .option('-t, --technical', 'audit technical SEO')
   .option('--all', 'run all audits')
   .action(auditCommand);
+
+program
+  .command('guide')
+  .description('Print a short working guide: the check and fix loop, and every rule')
+  .action(() => {
+    console.log(buildGuide());
+  });
+
+program.addHelpText('after', '\nNew here, or a coding agent? Run `gtm-toolkit guide` for the whole workflow on one screen.');
 
 program.addCommand(createLintCommand());
 program.addCommand(createSuggestionsCommand());

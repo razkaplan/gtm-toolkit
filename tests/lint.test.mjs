@@ -96,3 +96,11 @@ test("a project with no keywords configured is not asked for any", () => {
   const strict = project({ ...CONFIG, seo: { ...CONFIG.seo, keywords: ["zebra crossing"] } })
   assert.ok(failed(lintJson(strict)).includes("SEO-004"))
 })
+
+test("compact format: says so when there is nothing to lint", () => {
+  const dir = project()
+  const r = run(dir, "lint", "no-such-folder", "--format", "compact")
+  assert.equal(r.status, 1)
+  assert.match(r.stderr, /No content files found in: no-such-folder/)
+  assert.equal(r.stdout.trim(), "", "nothing on stdout that could be read as a result")
+})

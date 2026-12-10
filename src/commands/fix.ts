@@ -7,7 +7,7 @@ import path from 'path';
 import fs from 'fs-extra';
 import chalk from 'chalk';
 import ora from 'ora';
-import { lintOptionsFromConfig } from '../core/seo-rules';
+import { lintContent, lintOptionsFromConfig } from '../core/seo-rules';
 import { applyAutoFixToContent, changedLines, ruleOfFix } from '../core/auto-fix';
 
 interface FixExecutionResult {
@@ -292,6 +292,7 @@ async function executeFixes(fixes: FixSuggestion[]): Promise<FixExecutionResult>
     skipped: []
   };
 
+  let alreadyFixed = 0;
   for (const fix of fixes) {
     // A fix that needs a person is never counted as applied.
     if (!fix.autoFixable) {
@@ -300,7 +301,15 @@ async function executeFixes(fixes: FixSuggestion[]): Promise<FixExecutionResult>
     }
     try {
       const content = await fs.readFile(fix.file, 'utf-8');
-      const updated = applyAutoFixToContent(content, ruleOfFix(fix));
+      // A plan can be older than the files. A fix whose rule no longer fails
+      // has already been made, by an earlier run or by hand.
+      const rule = ruleOfFix(fix);
+      const stillFails = lintContent(content, { filePath: fix.file }).some(result => result.rule === rule && !result.passed);
+      if (!stillFails) {
+        alreadyFixed++;
+        continue;
+      }
+      const updated = applyAutoFixToContent(content, rule);
       if (updated === null) {
         results.failed.push(fix);
         continue;
@@ -314,10 +323,11 @@ async function executeFixes(fixes: FixSuggestion[]): Promise<FixExecutionResult>
     }
   }
 
+  const already = alreadyFixed > 0 ? `, ${alreadyFixed} already fixed` : '';
   if (results.failed.length > 0) {
-    spinner.warn(`Applied ${results.applied.length} fixes, ${results.failed.length} could not be applied`);
+    spinner.warn(`Applied ${results.applied.length} fixes, ${results.failed.length} could not be applied${already}`);
   } else {
-    spinner.succeed(`Applied ${results.applied.length} fixes`);
+    spinner.succeed(`Applied ${results.applied.length} fixes${already}`);
   }
   return results;
 }

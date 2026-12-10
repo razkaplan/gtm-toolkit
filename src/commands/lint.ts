@@ -13,11 +13,12 @@ export function createLintCommand(): Command {
   cmd
     .description('Lint markdown content for GTM SEO guard rails')
     .argument('[paths...]', 'Files or directories to lint', ['content'])
-    .option('-f, --format <type>', 'output format (console, json)', 'console')
+    .option('-f, --format <type>', 'output format: console, compact (one line per problem), json', 'console')
     .option('--fail-on-error', 'Set non-zero exit code when errors are found')
     .action(async (paths: string[], options) => {
       // In JSON mode only the report goes to stdout; progress stays on stderr and silent.
-      const spinner = ora({ text: 'Loading content...', isSilent: options.format === 'json' }).start();
+      const quiet = options.format === 'json' || options.format === 'compact';
+      const spinner = ora({ text: 'Loading content...', isSilent: quiet }).start();
 
       try {
         const targets = paths.length > 0 ? paths : ['content'];
@@ -38,6 +39,9 @@ export function createLintCommand(): Command {
 
         if (files.length === 0) {
           spinner.fail('No content files found to lint');
+          // The spinner is silent in the machine formats, and a silent failure
+          // looks like a hang to a script.
+          if (quiet) console.error(`No content files found in: ${targets.join(', ')}`);
           process.exitCode = 1;
           return;
         }
@@ -61,7 +65,25 @@ export function createLintCommand(): Command {
           };
         });
 
-        if (options.format === 'json') {
+        if (options.format === 'compact') {
+          // One line per problem, nothing for a clean file, one summary line.
+          // Built for scripts and coding agents: no colour, no decoration.
+          let errors = 0;
+          let warnings = 0;
+          let withProblems = 0;
+          lintResults.forEach(entry => {
+            const relativePath = path.relative(process.cwd(), entry.file) || entry.file;
+            const problems = entry.results.filter(result => !result.passed && result.severity !== 'info');
+            if (problems.length > 0) withProblems++;
+            problems.forEach(result => {
+              if (result.severity === 'error') errors++;
+              else warnings++;
+              console.log(`${relativePath}: ${result.rule} ${result.severity}: ${result.message}`);
+            });
+          });
+          const n = lintResults.length;
+          console.log(`${n} ${n === 1 ? 'file' : 'files'}, ${withProblems} with problems, ${errors} errors, ${warnings} warnings`);
+        } else if (options.format === 'json') {
           const report = lintResults.map(entry => ({
             file: entry.file,
             summary: entry.summary,
