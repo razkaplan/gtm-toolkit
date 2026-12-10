@@ -8,6 +8,7 @@ import fs from 'fs-extra';
 import chalk from 'chalk';
 import ora from 'ora';
 import { lintOptionsFromConfig } from '../core/seo-rules';
+import { applyAutoFixToContent, changedLines, ruleOfFix } from '../core/auto-fix';
 
 interface FixExecutionResult {
   applied: FixSuggestion[];
@@ -29,7 +30,7 @@ export function createFixCommand(): Command {
   const cmd = new Command('fix');
 
   cmd
-    .description('Apply AI-suggested fixes with user confirmation')
+    .description('Apply the fixes that can be made automatically, and list the ones that need you')
     .argument('[path]', 'Content directory to fix', 'content/')
     .option('--plan <file>', 'Use existing execution plan file', 'fix-execution-plan.md')
     .option('--auto', 'Apply fixes automatically without confirmation')
@@ -46,7 +47,7 @@ export function createFixCommand(): Command {
         const planPath = path.resolve(options.plan);
         if (await fs.pathExists(planPath)) {
           console.log(chalk.blue('📋 Loading existing execution plan...'));
-          executionPlan = await loadExecutionPlan(planPath);
+          executionPlan = (await loadExecutionPlan(planPath)) ?? (await generateNewExecutionPlan(contentPath));
         } else {
           console.log(chalk.yellow('📝 No execution plan found. Generating new suggestions...'));
           executionPlan = await generateNewExecutionPlan(contentPath);
@@ -98,6 +99,11 @@ export function createFixCommand(): Command {
         // Generate post-execution report
         await generatePostExecutionReport(results, executionPlan);
 
+        // A fix that was promised and could not be applied is a failure.
+        if (results.failed.length > 0) {
+          process.exitCode = 1;
+        }
+
       } catch (error) {
         console.error(chalk.red('❌ Fix execution failed:'), error);
         process.exit(1);
@@ -107,16 +113,15 @@ export function createFixCommand(): Command {
   return cmd;
 }
 
-async function loadExecutionPlan(planPath: string): Promise<ExecutionPlan> {
-  const content = await fs.readFile(planPath, 'utf-8');
-
-  // If it's a JSON file, parse directly
-  if (planPath.endsWith('.json')) {
-    return JSON.parse(content);
+// The plan as data. A markdown plan is read from the JSON file that
+// `suggestions` writes next to it. Null when there is none, in which case the
+// plan is rebuilt from the content.
+async function loadExecutionPlan(planPath: string): Promise<ExecutionPlan | null> {
+  const jsonPath = planPath.endsWith('.json') ? planPath : planPath.replace(/\.md$/, '') + '.json';
+  if (!(await fs.pathExists(jsonPath))) {
+    return null;
   }
-
-  // If it's markdown, we'd need to parse it - for now, throw error
-  throw new Error('Markdown plan parsing not implemented. Please use JSON format or regenerate plan.');
+  return JSON.parse(await fs.readFile(jsonPath, 'utf-8'));
 }
 
 async function generateNewExecutionPlan(contentPath: string): Promise<ExecutionPlan> {
@@ -159,17 +164,29 @@ async function showDryRunPreview(fixes: FixSuggestion[]): Promise<void> {
   console.log('\n' + chalk.bold.cyan('🔍 Dry Run Preview - Changes That Would Be Made:'));
   console.log('─'.repeat(60));
 
-  fixes.forEach((fix, index) => {
+  // Fixes to the same file build on each other, as they will when applied.
+  const working = new Map<string, string>();
+
+  for (const [index, fix] of fixes.entries()) {
     console.log(`\n${index + 1}. ${chalk.bold(fix.issue)}`);
     console.log(`   File: ${chalk.gray(fix.file)}`);
     console.log(`   Priority: ${getPriorityColor(fix.priority)(fix.priority.toUpperCase())}`);
-    console.log(`   Fix: ${chalk.green(fix.suggestion)}`);
 
-    if (fix.beforeExample && fix.afterExample) {
-      console.log(`   ${chalk.red('- Before:')} ${fix.beforeExample}`);
-      console.log(`   ${chalk.green('+ After:')}  ${fix.afterExample}`);
+    if (!fix.autoFixable) {
+      console.log(`   ${chalk.yellow('Manual:')} ${fix.suggestion}`);
+      continue;
     }
-  });
+    const before = working.get(fix.file) ?? (await fs.readFile(fix.file, 'utf-8'));
+    const after = applyAutoFixToContent(before, ruleOfFix(fix));
+    if (after === null) {
+      console.log(`   ${chalk.red('Cannot be applied automatically:')} ${fix.suggestion}`);
+      continue;
+    }
+    working.set(fix.file, after);
+    const { removed, added } = changedLines(before, after);
+    removed.forEach(line => console.log(`   ${chalk.red('-')} ${line}`));
+    added.forEach(line => console.log(`   ${chalk.green('+')} ${line}`));
+  }
 
   console.log('\n' + chalk.yellow('💡 Run without --dry-run to apply these changes'));
 }
@@ -276,64 +293,33 @@ async function executeFixes(fixes: FixSuggestion[]): Promise<FixExecutionResult>
   };
 
   for (const fix of fixes) {
+    // A fix that needs a person is never counted as applied.
+    if (!fix.autoFixable) {
+      results.skipped.push(fix);
+      continue;
+    }
     try {
-      if (fix.autoFixable) {
-        const success = await applyAutoFix(fix);
-        if (success) {
-          results.applied.push(fix);
-          spinner.text = `Applied: ${fix.issue}`;
-        } else {
-          results.failed.push(fix);
-        }
-      } else {
-        // For manual fixes, we just mark them as applied (user will handle manually)
-        results.applied.push(fix);
+      const content = await fs.readFile(fix.file, 'utf-8');
+      const updated = applyAutoFixToContent(content, ruleOfFix(fix));
+      if (updated === null) {
+        results.failed.push(fix);
+        continue;
       }
+      await fs.writeFile(fix.file, updated, 'utf-8');
+      results.applied.push(fix);
+      spinner.text = `Applied: ${fix.issue}`;
     } catch (error) {
-      console.warn(`Failed to apply fix ${fix.id}:`, error);
+      console.warn(`Failed to apply fix ${fix.id}: ${(error as Error).message}`);
       results.failed.push(fix);
     }
   }
 
-  spinner.succeed(`Applied ${results.applied.length} fixes successfully`);
+  if (results.failed.length > 0) {
+    spinner.warn(`Applied ${results.applied.length} fixes, ${results.failed.length} could not be applied`);
+  } else {
+    spinner.succeed(`Applied ${results.applied.length} fixes`);
+  }
   return results;
-}
-
-async function applyAutoFix(fix: FixSuggestion): Promise<boolean> {
-  try {
-    const content = await fs.readFile(fix.file, 'utf-8');
-
-    // Apply the fix based on the fix type
-    const updatedContent = await applyFixToContent(content, fix);
-
-    if (updatedContent !== content) {
-      await fs.writeFile(fix.file, updatedContent, 'utf-8');
-      return true;
-    }
-
-    return false;
-  } catch (error) {
-    console.warn(`Failed to apply auto-fix for ${fix.file}:`, error);
-    return false;
-  }
-}
-
-async function applyFixToContent(content: string, fix: FixSuggestion): Promise<string> {
-  // This is a simplified implementation - real implementation would handle
-  // specific fix types based on the fix.id and fix.category
-
-  if (fix.beforeExample && fix.afterExample) {
-    return content.replace(fix.beforeExample, fix.afterExample);
-  }
-
-  // For now, return unchanged content
-  // In a real implementation, we'd handle specific fix types:
-  // - Title length fixes
-  // - Date format fixes
-  // - Meta description truncation
-  // - etc.
-
-  return content;
 }
 
 function displayExecutionResults(results: FixExecutionResult): void {
@@ -345,7 +331,7 @@ function displayExecutionResults(results: FixExecutionResult): void {
     console.log(chalk.red(`❌ Failed: ${results.failed.length} fixes`));
   }
   if (results.skipped.length > 0) {
-    console.log(chalk.yellow(`⏭️  Skipped: ${results.skipped.length} fixes`));
+    console.log(chalk.yellow(`✍️  Left for manual work: ${results.skipped.length} fixes`));
   }
 
   if (results.failed.length > 0) {

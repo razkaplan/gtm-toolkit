@@ -89,6 +89,9 @@ export function createSuggestionsCommand(): Command {
             console.log(chalk.green(`\n✅ Execution plan saved to: ${outputPath.replace('.md', '.json')}`));
           } else {
             await suggestionsGenerator.generateMarkdownReport(executionPlan, outputPath);
+            // The markdown is for people. `gtm-toolkit fix` reads the same plan
+            // from a JSON file written next to it.
+            await fs.writeJSON(outputPath.replace(/\.md$/, '') + '.json', executionPlan, { spaces: 2 });
             console.log(chalk.green(`\n✅ Execution plan saved to: ${outputPath}`));
           }
 

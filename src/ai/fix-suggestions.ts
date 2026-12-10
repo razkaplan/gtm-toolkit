@@ -3,6 +3,7 @@ import { lintContent, type LintContentOptions, type SEOLintResult } from '../cor
 import { ContentFile } from '../types';
 import fs from 'fs-extra';
 import path from 'path';
+import { isAutoFixableRule } from '../core/auto-fix';
 
 export interface FixSuggestion {
   id: string;
@@ -18,6 +19,8 @@ export interface FixSuggestion {
   estimatedTime: string;
   beforeExample?: string;
   afterExample?: string;
+  // The lint rule this fix answers, e.g. "SEO-002".
+  rule?: string;
 }
 
 export interface ExecutionPlan {
@@ -104,8 +107,7 @@ export class FixSuggestionsGenerator {
           impact: this.determineImpact(result.rule),
           difficulty: isAutoFixable ? 'easy' : 'medium',
           estimatedTime: isAutoFixable ? '2-5 min' : '10-30 min',
-          beforeExample: this.generateBeforeExample(result),
-          afterExample: this.generateAfterExample(result)
+          rule: result.rule
         };
       });
   }
@@ -188,15 +190,8 @@ export class FixSuggestionsGenerator {
 
   private isAutoFixable(rule: string): boolean {
     // Define which SEO rules can be automatically fixed
-    const autoFixableRules = [
-      'SEO-001', // Title length - can expand/truncate
-      'SEO-004', // Summary length - can truncate
-      'SEO-002', // Date format - can reformat
-      'SEO-011', // Heading hierarchy - can adjust levels
-      'SEO-020'  // Image alt text - can add default descriptions
-    ];
-
-    return autoFixableRules.includes(rule);
+    // Only rules with a real, mechanical fixer. See core/auto-fix.ts.
+    return isAutoFixableRule(rule);
   }
 
   private determinePriority(rule: string, severity: 'error' | 'warning' | 'info'): FixSuggestion['priority'] {
@@ -244,13 +239,7 @@ export class FixSuggestionsGenerator {
     return impactMap[rule] || 'Moderate SEO improvement';
   }
 
-  private generateBeforeExample(result: SEOLintResult): string | undefined {
-    return `Current state violates ${result.rule}: ${result.message}`;
-  }
 
-  private generateAfterExample(result: SEOLintResult): string | undefined {
-    return `Resolved ${result.rule} by applying recommended fix.`;
-  }
 
   private parseTimeEstimate(timeStr: string): number {
     // Parse "2-5 min" to average minutes (3.5)
