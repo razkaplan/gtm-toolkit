@@ -8,7 +8,8 @@ import fs from 'fs-extra';
 import chalk from 'chalk';
 import ora from 'ora';
 import { lintContent, lintOptionsFromConfig } from '../core/seo-rules';
-import { applyAutoFixToContent, changedLines, ruleOfFix } from '../core/auto-fix';
+import { applyAutoFixToContent, changedLines, fixContextFromConfig, ruleOfFix, type FixContext } from '../core/auto-fix';
+import type { ProjectLintOptions } from '../core/seo-rules';
 
 interface FixExecutionResult {
   applied: FixSuggestion[];
@@ -41,6 +42,9 @@ export function createFixCommand(): Command {
     .option('--interactive', 'Review each fix individually')
     .action(async (contentPath: string, options: FixCommandOptions) => {
       try {
+        const projectConfig = await loadConfig();
+        const fixContext = fixContextFromConfig(projectConfig);
+        const lintOptions = lintOptionsFromConfig(projectConfig);
         let executionPlan: ExecutionPlan;
 
         // Check if execution plan exists
@@ -72,7 +76,7 @@ export function createFixCommand(): Command {
 
         // Show what will be changed
         if (options.dryRun) {
-          await showDryRunPreview(eligibleFixes);
+          await showDryRunPreview(eligibleFixes, fixContext);
           process.exit(0);
         }
 
@@ -91,7 +95,7 @@ export function createFixCommand(): Command {
         }
 
         // Execute fixes
-        const results = await executeFixes(eligibleFixes);
+        const results = await executeFixes(eligibleFixes, fixContext, lintOptions);
 
         // Display results
         displayExecutionResults(results);
@@ -132,7 +136,7 @@ async function generateNewExecutionPlan(contentPath: string): Promise<ExecutionP
 
   const generator = new FixSuggestionsGenerator();
 
-  return await generator.generateFixSuggestions(contentFiles, { lintOptions: lintOptionsFromConfig(config) });
+  return await generator.generateFixSuggestions(contentFiles, { lintOptions: lintOptionsFromConfig(config), fixContext: fixContextFromConfig(config) });
 }
 
 function displayExecutionSummary(plan: ExecutionPlan): void {
@@ -160,7 +164,7 @@ function filterFixes(fixes: FixSuggestion[], criteria: {
   });
 }
 
-async function showDryRunPreview(fixes: FixSuggestion[]): Promise<void> {
+async function showDryRunPreview(fixes: FixSuggestion[], ctx: FixContext = {}): Promise<void> {
   console.log('\n' + chalk.bold.cyan('🔍 Dry Run Preview - Changes That Would Be Made:'));
   console.log('─'.repeat(60));
 
@@ -177,7 +181,7 @@ async function showDryRunPreview(fixes: FixSuggestion[]): Promise<void> {
       continue;
     }
     const before = working.get(fix.file) ?? (await fs.readFile(fix.file, 'utf-8'));
-    const after = applyAutoFixToContent(before, ruleOfFix(fix));
+    const after = applyAutoFixToContent(before, ruleOfFix(fix), ctx);
     if (after === null) {
       console.log(`   ${chalk.red('Cannot be applied automatically:')} ${fix.suggestion}`);
       continue;
@@ -283,7 +287,7 @@ async function createBackups(fixes: FixSuggestion[]): Promise<void> {
   spinner.succeed(`Backups created in ${backupDir}`);
 }
 
-async function executeFixes(fixes: FixSuggestion[]): Promise<FixExecutionResult> {
+async function executeFixes(fixes: FixSuggestion[], ctx: FixContext = {}, lintOptions: ProjectLintOptions = {}): Promise<FixExecutionResult> {
   const spinner = ora('Applying fixes...').start();
 
   const results: FixExecutionResult = {
@@ -304,12 +308,12 @@ async function executeFixes(fixes: FixSuggestion[]): Promise<FixExecutionResult>
       // A plan can be older than the files. A fix whose rule no longer fails
       // has already been made, by an earlier run or by hand.
       const rule = ruleOfFix(fix);
-      const stillFails = lintContent(content, { filePath: fix.file }).some(result => result.rule === rule && !result.passed);
+      const stillFails = lintContent(content, { filePath: fix.file, ...lintOptions }).some(result => result.rule === rule && !result.passed);
       if (!stillFails) {
         alreadyFixed++;
         continue;
       }
-      const updated = applyAutoFixToContent(content, rule);
+      const updated = applyAutoFixToContent(content, rule, ctx);
       if (updated === null) {
         results.failed.push(fix);
         continue;

@@ -1,8 +1,8 @@
 {
   "label": "0.6.0",
   "version": "0.6.0",
-  "kept": 31,
-  "total": 31,
+  "kept": 34,
+  "total": 34,
   "score": 100,
   "results": [
     {
@@ -177,6 +177,24 @@
       "id": "gap-prompt-knows-content",
       "promise": "analyze --gaps builds its prompt from the content you already have",
       "source": "CLI: \"Identify opportunities across your own content footprint\"",
+      "pass": true
+    },
+    {
+      "id": "cta-rule",
+      "promise": "With a call to action configured, lint flags every post that does not link to it, and stays silent when none is configured",
+      "source": "README: \"Funnel: every post leads somewhere\"",
+      "pass": true
+    },
+    {
+      "id": "cta-autofix",
+      "promise": "With a call-to-action line configured, fix --auto adds it to posts that lack it, once",
+      "source": "README: \"Funnel: every post leads somewhere\"",
+      "pass": true
+    },
+    {
+      "id": "llms-txt",
+      "promise": "generate --llms writes llms.txt: the site, each post with its address, date and summary, and the call to action",
+      "source": "README: \"Funnel: be readable by AI assistants\"",
       "pass": true
     },
     {

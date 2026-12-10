@@ -19,6 +19,7 @@ node evals/promise/run.mjs --package <dir>      # any installed copy, e.g. node_
 | 0.6.0 (with the four remaining fixes) | 26 of 26 | 100% |
 | 0.6.0 (after the agent eval found one more: an image counted as a link) | 27 of 27 | 100% |
 | 0.6.0 (with the agent-facing commands) | 31 of 31 | 100% |
+| 0.6.0 (with the funnel features) | 34 of 34 | 100% |
 
 Results for each run are in `evals/promise/results/`. `npm test` runs every promise against the checkout (`tests/promise-eval.test.mjs`), so a broken promise fails the build.
 

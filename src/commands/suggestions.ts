@@ -7,6 +7,7 @@ import fs from 'fs-extra';
 import chalk from 'chalk';
 import ora from 'ora';
 import { lintOptionsFromConfig } from '../core/seo-rules';
+import { fixContextFromConfig } from '../core/auto-fix';
 
 interface SuggestionsCommandOptions {
   output: string;
@@ -64,7 +65,8 @@ export function createSuggestionsCommand(): Command {
           includeAISuggestions: options.ai !== false,
           maxSuggestionsPerFile: Number.isNaN(maxSuggestions) ? 10 : maxSuggestions,
           focusAreas,
-          lintOptions: lintOptionsFromConfig(config)
+          lintOptions: lintOptionsFromConfig(config),
+          fixContext: fixContextFromConfig(config)
         });
 
         spinner.succeed(`Generated execution plan with ${executionPlan.summary.totalIssues} optimization opportunities`);
