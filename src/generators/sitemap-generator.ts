@@ -35,6 +35,7 @@ interface ContentMetadata {
   tags?: string[];
   lastModified: string;
   wordCount: number;
+  slug?: string; // frontmatter slug or permalink, when the post sets its own address
 }
 
 interface SitemapValidationStats {
@@ -212,6 +213,7 @@ export class SitemapGenerator {
         date: frontmatter.date,
         category: frontmatter.category,
         tags: frontmatter.tags || [],
+        slug: typeof (frontmatter.slug ?? frontmatter.permalink) === 'string' ? String(frontmatter.slug ?? frontmatter.permalink) : undefined,
         lastModified: stats.mtime.toISOString().split('T')[0],
         wordCount: content.split(/\s+/).length
       };
@@ -225,22 +227,16 @@ export class SitemapGenerator {
     }
   }
 
-  // Generate slug from filename and metadata
+  // The address a post is served at. A post that names its own address
+  // (slug or permalink in the frontmatter) keeps it. Otherwise the file name
+  // is the address, which is how file-based routers serve it. The title is
+  // never used: a title is not an address, and a sitemap of addresses that do
+  // not exist does harm.
   private generateSlug(filename: string, metadata: ContentMetadata): string {
-    const baseFromFilename = filename
-      .replace(/\.(md|mdx)$/, '')
-      .replace(/^\d{4}-\d{2}-\d{2}-/, '');
-
-    const source = metadata.title
-      ? metadata.title
-      : baseFromFilename;
-
-    return source
-      .toLowerCase()
-      .replace(/[^a-z0-9\s-]/g, '')
-      .trim()
-      .replace(/\s+/g, '-')
-      .replace(/^-+|-+$/g, '');
+    if (metadata.slug) {
+      return metadata.slug.trim().replace(/^\/+|\/+$/g, '');
+    }
+    return filename.replace(/\.(md|mdx)$/, '');
   }
 
   // Calculate content priority based on metadata

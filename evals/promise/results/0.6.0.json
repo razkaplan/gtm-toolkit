@@ -1,9 +1,9 @@
 {
   "label": "0.6.0",
   "version": "0.6.0",
-  "kept": 22,
+  "kept": 26,
   "total": 26,
-  "score": 84.6,
+  "score": 100,
   "results": [
     {
       "id": "setup-without-terminal",
@@ -87,13 +87,13 @@
       "id": "robots-current-crawlers",
       "promise": "The AI crawler controls cover the crawlers in use today: GPTBot, ClaudeBot, Google-Extended, PerplexityBot",
       "source": "README: \"AI bot controls (GPT, Claude, Gemini, Bing)\"",
-      "pass": false
+      "pass": true
     },
     {
       "id": "robots-well-formed",
       "promise": "robots.txt has one group per crawler",
       "source": "Implied by generating a robots.txt at all",
-      "pass": false
+      "pass": true
     },
     {
       "id": "sitemap-lists-posts",
@@ -105,7 +105,7 @@
       "id": "sitemap-urls-exist",
       "promise": "A post's address in the sitemap is the address the post is served at: its slug, or its file name",
       "source": "Implied: a sitemap of addresses that do not exist is harmful",
-      "pass": false
+      "pass": true
     },
     {
       "id": "never-overwrites",
@@ -153,7 +153,7 @@
       "id": "gap-prompt-knows-content",
       "promise": "analyze --gaps builds its prompt from the content you already have",
       "source": "CLI: \"Identify opportunities across your own content footprint\"",
-      "pass": false
+      "pass": true
     },
     {
       "id": "no-stack-traces",
