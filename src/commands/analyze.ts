@@ -10,6 +10,7 @@ import { KeywordsResearchTool } from '../core/keywords-research';
 import { writeFileSync, readFileSync } from 'fs';
 import path from 'path';
 import { loadConfig } from '../utils/config';
+import { loadContentFiles } from '../utils/content-loader';
 
 interface AnalyzeCommandOptions {
   competitor?: string;
@@ -58,7 +59,19 @@ export async function analyzeCommand(options: AnalyzeCommandOptions = {}) {
     // Content gaps analysis
     if (options.gaps) {
       const spinner = ora('Preparing content gap prompt...').start();
-      const instruction = createGapAnalysisInstruction([], []);
+      // What the site already covers: the titles of its own posts.
+      const gapConfig = await loadConfig();
+      let currentTopics: string[] = [];
+      try {
+        const files = await loadContentFiles(gapConfig.content?.contentPath || 'content', { recursive: true });
+        currentTopics = files
+          .map(file => String(file.frontmatter?.title || '').trim())
+          .filter(Boolean)
+          .slice(0, 100);
+      } catch {
+        currentTopics = [];
+      }
+      const instruction = createGapAnalysisInstruction(currentTopics, []);
       spinner.succeed('Gap analysis instructions ready');
       console.log(JSON.stringify(instruction, null, 2));
     }

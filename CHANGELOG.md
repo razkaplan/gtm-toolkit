@@ -2,6 +2,7 @@
 ## [0.6.0] - 2026-12-10
 
 ### Added
+- `evals/promise`: every promise the README and docs make, as a check that scores any version of the toolkit. 0.5.4 keeps 10 of 26; this release keeps 26 of 26, and `npm test` holds it there.
 - `init --yes` sets a project up without prompts, for CI and coding agents. It writes `gtm.config.js` from flags (`--site-url`, `--site-name`, `--content-path`, `--ga4-id`, `--posthog-key`, `--no-ai-bots`) and changes no other file. It refuses to run without a site URL.
 
 ### Fixed
@@ -14,6 +15,11 @@
 - `fix` applies the fixes it reports. Three are automatic: rewriting a date as YYYY-MM-DD when the day is certain (SEO-002), adding a read time from the word count (SEO-005), and turning an H1 in the body into an H2 (SEO-010). Before, the apply step was a stub: it changed nothing and still exited 0.
 - `fix --dry-run` shows the lines that would change.
 - `generate --meta` writes `seo/meta-tags.json`, filled in from the config. It used to report "Meta tags template generated" and write nothing.
+
+- `sitemap.xml` lists each post at the address it is served at: its `slug` or `permalink` if it has one, otherwise its file name. Addresses used to be guessed from the post title, which produced URLs that did not exist.
+- `robots.txt` has one group per crawler. It used to write `User-agent: *` twice, and groups for "GoogleAnalytics" and "Google-Site-Verification", which are not crawlers.
+- `robots.txt` names the AI crawlers in use today (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, Google-Extended, PerplexityBot, Perplexity-User, CCBot, Applebot-Extended). `allowAIBots` opens or closes all of them.
+- `analyze --gaps` builds its prompt from the titles of your own posts. It used to say "no topics recorded".
 
 ### Changed
 - Title and summary length, heading order and image alt text are no longer labelled auto-fixable. They need writing, so they are listed as manual work and are never counted as applied.

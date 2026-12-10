@@ -4,6 +4,25 @@ import { writeFileSync } from 'fs';
 import { join } from 'path';
 import { GTMConfig } from '../types';
 
+// The crawlers AI companies document for training, search and user-requested
+// fetches. Each gets its own group so a site can open or close them together.
+export const AI_CRAWLERS = [
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  'anthropic-ai',
+  'Google-Extended',
+  'PerplexityBot',
+  'Perplexity-User',
+  'CCBot',
+  'Applebot-Extended'
+];
+
+const PRIVATE_PATHS = ['/admin/', '/api/', '/private/'];
+
 export interface RobotRule {
   userAgent: string;
   allow?: string[];
@@ -38,6 +57,8 @@ export class RobotsGenerator {
     outputPath?: string;
     aiBotsConfig?: AIBotConfig;
     customRules?: RobotRule[];
+    // Kept so existing callers compile. It used to add groups for user agents
+    // that are not crawlers, and now does nothing.
     includeAnalytics?: boolean;
   } = {}): string {
     const rules: RobotRule[] = [];
@@ -55,7 +76,8 @@ export class RobotsGenerator {
         '/*.json$',
         '/temp/',
         '/tmp/'
-      ]
+      ],
+      crawlDelay: 1
     };
     
     // AI Bot specific rules based on your website's approach
@@ -74,32 +96,17 @@ export class RobotsGenerator {
       customRules: this.config.robots?.customRules || []
     };
 
+    // One group per AI crawler, open or closed as the config says. Private
+    // paths stay closed either way.
+    for (const userAgent of AI_CRAWLERS) {
+      rules.push(
+        aiBotsConfig.allowAIBots
+          ? { userAgent, allow: ['/'], disallow: PRIVATE_PATHS }
+          : { userAgent, disallow: ['/'] }
+      );
+    }
     if (aiBotsConfig.allowAIBots) {
-      // Allow specific AI bots with controlled access
-      const aiBotRules = this.generateAIBotRules(aiBotsConfig);
-      rules.push(...aiBotRules);
-    } else {
-      // Block all AI bots
-      rules.push({
-        userAgent: 'GPTBot',
-        disallow: ['/']
-      });
-      rules.push({
-        userAgent: 'ChatGPT-User',
-        disallow: ['/']
-      });
-      rules.push({
-        userAgent: 'CCBot',
-        disallow: ['/']
-      });
-      rules.push({
-        userAgent: 'anthropic-ai',
-        disallow: ['/']
-      });
-      rules.push({
-        userAgent: 'Claude-Web',
-        disallow: ['/']
-      });
+      rules.push(...this.generateAIBotRules(aiBotsConfig));
     }
 
     // Add default rule for remaining bots
@@ -120,15 +127,6 @@ export class RobotsGenerator {
       robotsContent += `\n\nSitemap: ${this.config.seo.siteUrl}/sitemap.xml`;
     }
     
-    // Add crawl delay for respectful crawling
-    robotsContent += `\n\n# Crawl-delay for respectful crawling`;
-    robotsContent += `\nUser-agent: *`;
-    robotsContent += `\nCrawl-delay: 1`;
-    
-    // Add analytics tracking if enabled
-    if (options.includeAnalytics) {
-      robotsContent += this.addAnalyticsRules();
-    }
     
     // Write to file if path provided
     if (options.outputPath) {
@@ -143,37 +141,6 @@ export class RobotsGenerator {
   // Generate AI bot specific rules
   private generateAIBotRules(config: AIBotConfig): RobotRule[] {
     const rules: RobotRule[] = [];
-    
-    // GPT/OpenAI bots
-    if (config.specificBots.gptBot) {
-      rules.push({
-        userAgent: 'GPTBot',
-        allow: ['/blog/', '/content/', '/docs/'],
-        disallow: ['/admin/', '/api/', '/private/'],
-        crawlDelay: 10
-      });
-      rules.push({
-        userAgent: 'ChatGPT-User',
-        allow: ['/blog/', '/content/'],
-        disallow: ['/admin/', '/api/', '/private/'],
-        crawlDelay: 10
-      });
-    }
-    
-    // Claude/Anthropic bots
-    if (config.specificBots.claudeBot) {
-      rules.push({
-        userAgent: 'anthropic-ai',
-        allow: ['/blog/', '/content/', '/docs/', '/resources/'],
-        disallow: ['/admin/', '/api/', '/private/'],
-        crawlDelay: 5
-      });
-      rules.push({
-        userAgent: 'Claude-Web',
-        allow: ['/blog/', '/content/', '/docs/'],
-        crawlDelay: 5
-      });
-    }
     
     // Google bots (always important for SEO)
     if (config.specificBots.googleBot) {
@@ -251,19 +218,6 @@ export class RobotsGenerator {
     return content;
   }
 
-  // Add analytics and tracking rules
-  private addAnalyticsRules(): string {
-    let content = '\n\n# Analytics and tracking\n';
-    
-    // Allow analytics bots
-    content += 'User-agent: GoogleAnalytics\n';
-    content += 'Allow: /\n\n';
-    
-    content += 'User-agent: Google-Site-Verification\n';
-    content += 'Allow: /\n\n';
-    
-    return content;
-  }
 
   // Validate robots.txt syntax
   validateRobotsTxt(content: string): { isValid: boolean; errors: string[]; warnings: string[]; } {

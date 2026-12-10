@@ -16,7 +16,8 @@ node evals/promise/run.mjs --package <dir>      # any installed copy, e.g. node_
 |---|---|---|
 | 0.5.4 (published) | 10 of 26 | 38.5% |
 | 0.6.0 (before the eval existed) | 22 of 26 | 84.6% |
+| 0.6.0 (with the four remaining fixes) | 26 of 26 | 100% |
 
-Results for each run are in `evals/promise/results/`.
+Results for each run are in `evals/promise/results/`. `npm test` runs every promise against the checkout (`tests/promise-eval.test.mjs`), so a broken promise fails the build.
 
 Adding a promise: add an entry to `PROMISES` in `promises.mjs` with the sentence being promised, where it is promised, and a check. Write the check before the fix.
