@@ -32,6 +32,7 @@ export interface GTMConfig {
     contentPath?: string;
     outputPath?: string;
     extensions?: string[];
+    categories?: string[]; // When set, posts must use one of these categories
   };
   robots: {
     allowAIBots: boolean;

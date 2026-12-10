@@ -1,10 +1,10 @@
 // Audit command implementation
 import chalk from 'chalk';
 import ora from 'ora';
-import { SEO_RULES } from '../core/seo-rules';
+import { lintContent, lintOptionsFromConfig } from '../core/seo-rules';
+import { loadConfig } from '../core/config';
 import { readdirSync, readFileSync, existsSync } from 'fs';
-import { join, basename } from 'path';
-import matter from 'gray-matter';
+import { join } from 'path';
 
 interface AuditOptions {
   content?: boolean;
@@ -104,21 +104,11 @@ async function auditContentDirectory(dirPath: string): Promise<{
 function auditFile(filePath: string): { issues: number; score: number } {
   try {
     const content = readFileSync(filePath, 'utf8');
-    const { data: frontmatter } = matter(content);
-    
-    let issues = 0;
-    let passedRules = 0;
-    
-    SEO_RULES.forEach(rule => {
-      const result = rule.check(content, frontmatter, basename(filePath));
-      if (!result.passed) {
-        issues++;
-      } else {
-        passedRules++;
-      }
-    });
-    
-    const score = (passedRules / SEO_RULES.length) * 100;
+    // The same linter and the same project settings as `gtm-toolkit lint`,
+    // so the two commands never disagree about a file.
+    const results = lintContent(content, { filePath, ...lintOptionsFromConfig(loadConfig()) });
+    const issues = results.filter(result => !result.passed).length;
+    const score = results.length > 0 ? ((results.length - issues) / results.length) * 100 : 0;
     return { issues, score };
   } catch (error) {
     return { issues: 1, score: 0 };

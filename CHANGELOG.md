@@ -1,4 +1,16 @@
 
+## [0.6.0] - Unreleased
+
+### Fixed
+- `lint`, `audit` and `suggestions` now read `gtm.config.js`. The file was looked up as a package name and never found, so `lint` printed a stack trace and every project was linted with built-in defaults.
+- An unquoted `date: 2024-12-25` no longer fails the date and filename rules (SEO-002, SEO-006).
+- `--format json` prints only JSON. The banner used to be printed first.
+- `audit` uses the same linter and settings as `lint`, so the two always agree on a file.
+
+### Changed
+- Lint rules no longer carry the author's own blog settings. Categories are accepted freely unless the project lists them in `content.categories`. Keyword rules (SEO-001, SEO-012, SEO-052) are skipped until `seo.keywords` is set. The read time field is accepted as `readTime`, `Readtime`, `readtime` or `read_time`.
+- `npm test` builds the CLI and runs end-to-end tests of the documented quick start.
+
 ## [0.5.4] - 2026-12-10
 
 ### Package metadata

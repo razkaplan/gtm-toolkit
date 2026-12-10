@@ -7,6 +7,7 @@ import path from 'path';
 import fs from 'fs-extra';
 import chalk from 'chalk';
 import ora from 'ora';
+import { lintOptionsFromConfig } from '../core/seo-rules';
 
 interface FixExecutionResult {
   applied: FixSuggestion[];
@@ -126,7 +127,7 @@ async function generateNewExecutionPlan(contentPath: string): Promise<ExecutionP
 
   const generator = new FixSuggestionsGenerator();
 
-  return await generator.generateFixSuggestions(contentFiles);
+  return await generator.generateFixSuggestions(contentFiles, { lintOptions: lintOptionsFromConfig(config) });
 }
 
 function displayExecutionSummary(plan: ExecutionPlan): void {

@@ -1,5 +1,5 @@
 import { createFixSuggestionInstruction } from './claude-integration';
-import { lintContent, type SEOLintResult } from '../core/seo-rules';
+import { lintContent, type LintContentOptions, type SEOLintResult } from '../core/seo-rules';
 import { ContentFile } from '../types';
 import fs from 'fs-extra';
 import path from 'path';
@@ -42,6 +42,7 @@ export class FixSuggestionsGenerator {
       includeAISuggestions?: boolean;
       maxSuggestionsPerFile?: number;
       focusAreas?: string[];
+      lintOptions?: Pick<LintContentOptions, 'keywords' | 'secondaryKeywords' | 'categories'>;
     } = {}
   ): Promise<ExecutionPlan> {
     const {
@@ -57,7 +58,8 @@ export class FixSuggestionsGenerator {
         // Run SEO linting first
         const lintResults = lintContent(file.content, {
           filePath: file.path,
-          frontmatter: file.frontmatter
+          frontmatter: file.frontmatter,
+          ...(options.lintOptions ?? {})
         });
 
         // Convert lint results to fix suggestions
