@@ -80,3 +80,19 @@ test("generate writes robots.txt and sitemap.xml from the config", () => {
   run(closed, "generate", "--robots")
   assert.match(fs.readFileSync(path.join(closed, "public", "robots.txt"), "utf8"), /User-agent: GPTBot\nDisallow: \//)
 })
+
+test("a project with no keywords configured is not asked for any", () => {
+  // Found by the init test: with seo.keywords unset, the summary rule still
+  // demanded "target keywords". Every keyword check is skipped until the
+  // project says what its keywords are.
+  const { seo, ...rest } = CONFIG
+  const dir = project({ ...rest, seo: { ...seo, keywords: undefined } })
+  const report = lintJson(dir)
+  assert.deepEqual(failed(report), [])
+  for (const rule of ["SEO-001", "SEO-004", "SEO-012", "SEO-052"]) {
+    assert.equal(report[0].findings.find((f) => f.rule === rule).passed, true, rule)
+  }
+  // And with keywords set, the summary rule works.
+  const strict = project({ ...CONFIG, seo: { ...CONFIG.seo, keywords: ["zebra crossing"] } })
+  assert.ok(failed(lintJson(strict)).includes("SEO-004"))
+})

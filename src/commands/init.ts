@@ -11,8 +11,16 @@ import { installDependencies } from '../utils/package-manager';
 
 interface InitCommandOptions {
   framework?: string;
-  analytics?: 'ga4' | 'posthog' | 'both';
+  analytics?: 'ga4' | 'posthog' | 'both' | 'none';
   skipInstall?: boolean;
+  // Non-interactive setup: no prompts, values from flags and detection.
+  yes?: boolean;
+  siteUrl?: string;
+  siteName?: string;
+  contentPath?: string;
+  ga4Id?: string;
+  posthogKey?: string;
+  aiBots?: boolean;
 }
 
 type AnalyticsSelection = Array<'ga4' | 'posthog'>;
@@ -31,6 +39,11 @@ export async function initCommand(options: InitCommandOptions = {}) {
   console.log(chalk.gray(`Detected framework: ${framework}`));
 
   const detectedMetadata = await scanSiteMetadata();
+
+  if (options.yes) {
+    await initWithoutPrompts(options, framework, detectedMetadata);
+    return;
+  }
 
   const siteName = await promptWithDetection({
     label: 'site name',
@@ -140,7 +153,7 @@ export async function initCommand(options: InitCommandOptions = {}) {
   const analyticsOption = options.analytics;
   const defaultSelection: AnalyticsSelection = analyticsOption === 'both'
     ? ['ga4', 'posthog']
-    : analyticsOption
+    : analyticsOption && analyticsOption !== 'none'
       ? [analyticsOption]
       : [];
 
@@ -362,6 +375,71 @@ export async function initCommand(options: InitCommandOptions = {}) {
     console.error(chalk.red(error));
     process.exit(1);
   }
+}
+
+// `init --yes`: for CI, scripts and coding agents. It asks nothing, writes
+// gtm.config.js and touches no other file in the project. The site URL has
+// to be known: a config that points at a placeholder domain would produce a
+// sitemap and robots.txt for the wrong site.
+async function initWithoutPrompts(
+  options: InitCommandOptions,
+  framework: GTMConfig['framework'],
+  detected: SiteMetadataScanResult
+): Promise<void> {
+  const siteUrl = (options.siteUrl || detected.siteUrl || '').trim().replace(/\/+$/, '');
+  if (!/^https?:\/\/[^\s/]+/.test(siteUrl)) {
+    console.error(chalk.red('❌ --yes needs the site URL. Pass it with --site-url https://your-site.com'));
+    process.exitCode = 1;
+    return;
+  }
+  const siteName = (options.siteName || detected.siteName || new URL(siteUrl).hostname).trim();
+  const contentPath = (options.contentPath || 'content').replace(/\/+$/, '');
+
+  const analytics: GTMConfig['analytics'] = {};
+  if (options.ga4Id) {
+    if (!/^G-[A-Z0-9]+$/.test(options.ga4Id)) {
+      console.error(chalk.red('❌ --ga4-id must look like G-XXXXXXXXXX'));
+      process.exitCode = 1;
+      return;
+    }
+    analytics.ga4 = { measurementId: options.ga4Id, enabled: true };
+  }
+  if (options.posthogKey) {
+    analytics.posthog = { apiKey: options.posthogKey, host: 'https://app.posthog.com', enabled: true };
+  }
+
+  const config: GTMConfig = {
+    framework,
+    analytics,
+    seo: {
+      siteName,
+      siteUrl,
+      defaultTitle: detected.defaultTitle || siteName,
+      defaultDescription: detected.defaultDescription || `${siteName} website`
+    },
+    content: {
+      contentPath,
+      blogPath: `${contentPath}/blog`,
+      outputPath: framework === 'nextjs' ? 'public' : 'dist'
+    },
+    robots: {
+      allowAIBots: options.aiBots !== false,
+      customRules: [],
+      sitemapUrl: `${siteUrl}/sitemap.xml`
+    },
+    geo: {
+      enabled: true,
+      optimizeForAI: true,
+      structuredData: true
+    }
+  };
+
+  await saveConfig(config);
+  console.log(chalk.green('✅ gtm.config.js written. No other file was changed.'));
+  console.log(chalk.gray(`   site: ${siteName} (${siteUrl}) | content: ${contentPath} | AI crawlers: ${config.robots.allowAIBots ? 'allowed' : 'blocked'}`));
+  console.log('\nNext steps:');
+  console.log('• Run `gtm-toolkit lint` to check your content');
+  console.log('• Run `gtm-toolkit generate --all` to create robots.txt, sitemap.xml and the meta template');
 }
 
 async function ensureGa4Tracking(measurementId: string): Promise<'detected' | 'injected' | 'pending'> {

@@ -35,8 +35,15 @@ program
   .command('init')
   .description('Initialize GTM Toolkit in your project')
   .option('-f, --framework <type>', 'specify framework (nextjs, nuxt, astro)', 'nextjs')
-  .option('--analytics <type>', 'analytics provider (ga4, posthog, both)', 'both')
+  .option('--analytics <type>', 'analytics provider to preselect (ga4, posthog, both, none)', 'both')
   .option('--skip-install', 'skip npm package installation')
+  .option('-y, --yes', 'no prompts: write gtm.config.js from flags and detection (for CI and coding agents)')
+  .option('--site-url <url>', 'site URL, e.g. https://your-site.com (required with --yes unless it can be detected)')
+  .option('--site-name <name>', 'site name')
+  .option('--content-path <path>', 'where the markdown content lives', 'content')
+  .option('--ga4-id <id>', 'GA4 measurement ID, e.g. G-XXXXXXXXXX')
+  .option('--posthog-key <key>', 'PostHog project API key')
+  .option('--no-ai-bots', 'block AI crawlers in the generated robots.txt')
   .action(initCommand);
 
 program
