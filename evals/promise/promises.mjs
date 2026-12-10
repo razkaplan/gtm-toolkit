@@ -153,6 +153,49 @@ export const PROMISES = [
     },
   },
   {
+    id: "compact-output",
+    promise: "--format compact prints one line per problem, nothing for a clean file, and one summary line",
+    source: 'README: "Working with a coding agent"',
+    check: (h) => {
+      const dir = h.project(CONFIG, {
+        "2024-12-25-clean.md": GOOD_POST,
+        "2024-12-25-broken.md": GOOD_POST.replace("A Release Checklist That Keeps Your Content Honest", "Short").replace('readTime: "6 min read"\n', ""),
+      })
+      const r = h.run(dir, "lint", "content/blog", "--format", "compact")
+      const lines = r.stdout.trim().split("\n")
+      return (
+        lines.length === 3 &&
+        /^content\/blog\/2024-12-25-broken\.md: SEO-001 error: /.test(lines[0]) &&
+        /^content\/blog\/2024-12-25-broken\.md: SEO-005 error: /.test(lines[1]) &&
+        /^2 files, 1 with problems, 2 errors, 0 warnings$/.test(lines[2]) &&
+        !r.stdout.includes("\u001b")
+      )
+    },
+  },
+  {
+    id: "guide-command",
+    promise: "gtm-toolkit guide prints a short working guide: the check and fix loop, every rule, and which rules fix themselves",
+    source: 'README: "Working with a coding agent"',
+    check: (h) => {
+      const r = h.run(h.project(), "guide")
+      const rules = h.lint(h.project()).map((f) => f.rule)
+      const out = r.stdout
+      return r.status === 0 && out.split("\n").length <= 70 && rules.every((id) => out.includes(id)) && /--format compact/.test(out) && /fix[^\n]*--auto/.test(out) && /SEO-002[^\n]*\(auto\)/.test(out)
+    },
+  },
+  {
+    id: "fix-is-rerunnable",
+    promise: "fix can be run again after it has fixed things, with or without a plan on disk, and reports nothing left to do",
+    source: 'README: "Working with a coding agent"',
+    check: (h) => {
+      const dir = h.project(CONFIG, h.post((p) => p.replace('readTime: "6 min read"\n', "")))
+      h.run(dir, "suggestions", "content", "--no-ai")
+      const first = h.run(dir, "fix", "content", "--auto")
+      const second = h.run(dir, "fix", "content", "--auto")
+      return first.status === 0 && /Applied: 1/.test(first.all) && second.status === 0 && !/Failed: [1-9]/.test(second.all) && h.failedRules(dir).length === 0
+    },
+  },
+  {
     id: "exit-codes",
     promise: "--fail-on-error exits 1 when a post has an error and 0 when none does",
     source: "Docs: CI usage",
@@ -323,6 +366,15 @@ export const PROMISES = [
     check: (h) => {
       const out = h.run(h.project(), "analyze", "--gaps").all
       return /Release Checklist/i.test(out) && !/no topics recorded/i.test(out)
+    },
+  },
+  {
+    id: "no-runtime-noise",
+    promise: "Commands print no Node deprecation warnings",
+    source: "Implied: output a script or an agent reads should carry only the result",
+    check: (h) => {
+      const dir = h.project()
+      return ["lint content/blog --format compact", "guide", "generate --robots"].every((c) => !/DeprecationWarning|trace-deprecation/.test(h.run(dir, ...c.split(" ")).all))
     },
   },
   {

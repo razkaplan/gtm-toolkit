@@ -3,6 +3,10 @@
 
 ### Added
 - `evals/promise`: every promise the README and docs make, as a check that scores any version of the toolkit. 0.5.4 keeps 10 of 26; this release keeps 26 of 26, and `npm test` holds it there.
+- `guide` prints the whole workflow and every rule on one screen, for people in a hurry and for coding agents.
+- `lint --format compact` prints one line per problem, nothing for a clean file, and one summary line.
+- `fix` skips fixes that have already been made, so it can be run again, with or without a plan on disk.
+- The CLI no longer prints Node's punycode deprecation warning on every run.
 - `init --yes` sets a project up without prompts, for CI and coding agents. It writes `gtm.config.js` from flags (`--site-url`, `--site-name`, `--content-path`, `--ga4-id`, `--posthog-key`, `--no-ai-bots`) and changes no other file. It refuses to run without a site URL.
 
 ### Fixed
