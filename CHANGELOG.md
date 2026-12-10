@@ -7,7 +7,13 @@
 - `--format json` prints only JSON. The banner used to be printed first.
 - `audit` uses the same linter and settings as `lint`, so the two always agree on a file.
 
+- `fix` now works with the plan `suggestions` writes by default. It used to stop with "Markdown plan parsing not implemented". `suggestions` writes a JSON copy of the plan next to the markdown, and `fix` reads that.
+- `fix` applies the fixes it reports. Three are automatic: rewriting a date as YYYY-MM-DD when the day is certain (SEO-002), adding a read time from the word count (SEO-005), and turning an H1 in the body into an H2 (SEO-010). Before, the apply step was a stub: it changed nothing and still exited 0.
+- `fix --dry-run` shows the lines that would change.
+
 ### Changed
+- Title and summary length, heading order and image alt text are no longer labelled auto-fixable. They need writing, so they are listed as manual work and are never counted as applied.
+- `fix` exits with code 1 when a fix it attempted could not be applied.
 - Lint rules no longer carry the author's own blog settings. Categories are accepted freely unless the project lists them in `content.categories`. Keyword rules (SEO-001, SEO-012, SEO-052) are skipped until `seo.keywords` is set. The read time field is accepted as `readTime`, `Readtime`, `readtime` or `read_time`.
 - `npm test` builds the CLI and runs end-to-end tests of the documented quick start.
 
