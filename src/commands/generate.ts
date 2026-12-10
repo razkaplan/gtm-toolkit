@@ -9,11 +9,13 @@ import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'fs';
 import { auditCommand } from './audit';
 import { GoogleSearchConsoleClient } from '../integrations/google-search-console';
 import { KeywordsResearchTool } from '../core/keywords-research';
+import { buildLlmsTxt } from '../generators/llms-generator';
 
 interface GenerateCommandOptions {
   robots?: boolean;
   sitemap?: boolean;
   meta?: boolean;
+  llms?: boolean;
   all?: boolean;
 }
 
@@ -109,6 +111,25 @@ export async function generateCommand(options: GenerateCommandOptions = {}) {
         }
       } catch (error) {
         spinner.fail('Failed to generate sitemap.xml');
+        throw error;
+      }
+    }
+
+    // Generate llms.txt: the site's index for AI assistants.
+    if (options.llms || options.all) {
+      const spinner = ora('Generating llms.txt...').start();
+      try {
+        const outputDir = config.content?.outputPath || 'public';
+        const llmsPath = path.resolve(outputDir, 'llms.txt');
+        if (existsSync(llmsPath)) {
+          spinner.info(`llms.txt already exists at ${llmsPath}. Skipping to avoid overriding.`);
+        } else {
+          mkdirSync(outputDir, { recursive: true });
+          writeFileSync(llmsPath, buildLlmsTxt(config, config.content?.contentPath || 'content'), 'utf8');
+          spinner.succeed(`llms.txt written to ${path.join(outputDir, 'llms.txt')}`);
+        }
+      } catch (error) {
+        spinner.fail('Failed to generate llms.txt');
         throw error;
       }
     }

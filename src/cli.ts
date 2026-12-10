@@ -68,6 +68,7 @@ program
   .option('-r, --robots', 'generate robots.txt')
   .option('-s, --sitemap', 'generate sitemap.xml')
   .option('-m, --meta', 'generate meta tags template')
+  .option('-l, --llms', 'generate llms.txt, the site index for AI assistants')
   .option('--all', 'generate all files')
   .action(generateCommand);
 

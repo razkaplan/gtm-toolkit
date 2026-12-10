@@ -32,10 +32,13 @@ const getReadTime = (frontmatter: any): unknown =>
 const normalizeDate = (value: unknown): unknown =>
   value instanceof Date && !Number.isNaN(value.getTime()) ? value.toISOString().slice(0, 10) : value;
 
-export const lintOptionsFromConfig = (config: any): Pick<LintContentOptions, 'keywords' | 'secondaryKeywords' | 'categories'> => ({
+export type ProjectLintOptions = Pick<LintContentOptions, 'keywords' | 'secondaryKeywords' | 'categories' | 'ctaUrl'>;
+
+export const lintOptionsFromConfig = (config: any): ProjectLintOptions => ({
   keywords: config?.seo?.keywords,
   secondaryKeywords: config?.seo?.secondaryKeywords,
-  categories: config?.content?.categories
+  categories: config?.content?.categories,
+  ctaUrl: config?.funnel?.ctaUrl
 });
 
 // SEO Rules Implementation
@@ -573,6 +576,35 @@ export const SEO_RULES: SEOLintRule[] = [
 ];
 
 // Rule lookup by ID
+// Funnel rules. They are about where a post sends its reader, not about
+// search, and they apply only when the project configures a call to action.
+export const CTA_RULE = 'GTM-001';
+
+export const FUNNEL_RULES: SEOLintRule[] = [
+  {
+    id: CTA_RULE,
+    name: 'Call to Action',
+    description: 'Post links to the call to action (funnel.ctaUrl)',
+    severity: 'warning',
+    check: (content: string, frontmatter: any): SEOLintRuleResult => {
+      const url = String(frontmatter._options?.ctaUrl || '').replace(/\/+$/, '');
+      if (!url) {
+        return { passed: true, message: 'No call to action configured' };
+      }
+      const body = content.replace(/^---[\s\S]*?---/m, '');
+      const linked = body.includes(`](${url})`) || body.includes(`](${url}/)`) || body.includes(`href="${url}`);
+      if (!linked) {
+        return {
+          passed: false,
+          message: `No link to the call to action (${url})`,
+          suggestion: 'Add a link to the call to action, or set funnel.ctaLine and run fix --auto'
+        };
+      }
+      return { passed: true, message: 'Links to the call to action' };
+    }
+  }
+];
+
 export const getRuleById = (id: string): SEOLintRule | undefined => {
   return SEO_RULES.find(rule => rule.id === id);
 };
@@ -594,6 +626,7 @@ export interface LintContentOptions {
   keywords?: string[];
   secondaryKeywords?: string[];
   categories?: string[];
+  ctaUrl?: string;
 }
 
 export function lintContent(rawContent: string, filename?: string): SEOLintResult[];
@@ -630,11 +663,16 @@ export function lintContent(
     _options: {
       keywords: normalizedOptions.keywords,
       secondaryKeywords: normalizedOptions.secondaryKeywords,
-      categories: normalizedOptions.categories
+      categories: normalizedOptions.categories,
+      ctaUrl: normalizedOptions.ctaUrl
     }
   };
 
-  return SEO_RULES.map(rule => {
+  // The funnel rules run only for a project that has said where its content
+  // should lead.
+  const rules = normalizedOptions.ctaUrl ? [...SEO_RULES, ...FUNNEL_RULES] : SEO_RULES;
+
+  return rules.map(rule => {
     const result = rule.check(rawContent, frontmatter, filename);
     return {
       rule: rule.id,

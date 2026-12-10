@@ -1,9 +1,9 @@
 import { createFixSuggestionInstruction } from './claude-integration';
-import { lintContent, type LintContentOptions, type SEOLintResult } from '../core/seo-rules';
+import { lintContent, type ProjectLintOptions, type SEOLintResult } from '../core/seo-rules';
 import { ContentFile } from '../types';
 import fs from 'fs-extra';
 import path from 'path';
-import { isAutoFixableRule } from '../core/auto-fix';
+import { isAutoFixableRule, type FixContext } from '../core/auto-fix';
 
 export interface FixSuggestion {
   id: string;
@@ -45,7 +45,8 @@ export class FixSuggestionsGenerator {
       includeAISuggestions?: boolean;
       maxSuggestionsPerFile?: number;
       focusAreas?: string[];
-      lintOptions?: Pick<LintContentOptions, 'keywords' | 'secondaryKeywords' | 'categories'>;
+      lintOptions?: ProjectLintOptions;
+      fixContext?: FixContext;
     } = {}
   ): Promise<ExecutionPlan> {
     const {
@@ -53,6 +54,7 @@ export class FixSuggestionsGenerator {
       focusAreas = ['seo', 'content', 'structure']
     } = options;
 
+    this.fixContext = options.fixContext ?? {};
     const allFixes: FixSuggestion[] = [];
 
     // Process each content file
@@ -87,6 +89,8 @@ export class FixSuggestionsGenerator {
 
     return executionPlan;
   }
+
+  private fixContext: FixContext = {};
 
   private convertLintResultsToFixes(filePath: string, lintResults: SEOLintResult[]): FixSuggestion[] {
     return lintResults
@@ -191,7 +195,7 @@ export class FixSuggestionsGenerator {
   private isAutoFixable(rule: string): boolean {
     // Define which SEO rules can be automatically fixed
     // Only rules with a real, mechanical fixer. See core/auto-fix.ts.
-    return isAutoFixableRule(rule);
+    return isAutoFixableRule(rule, this.fixContext);
   }
 
   private determinePriority(rule: string, severity: 'error' | 'warning' | 'info'): FixSuggestion['priority'] {

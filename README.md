@@ -27,12 +27,33 @@ gtm-toolkit fix content --auto                  # applies the mechanical fixes; 
 
 `evals/` holds two evals: one that checks every promise in this README against the CLI, and one that gives the same content task to an agent with the toolkit, with a marketing skill, and with neither, and records tokens, cost and accuracy.
 
+### Funnel: every post leads somewhere
+
+Content that ranks and sends the reader nowhere is half a funnel. Tell the toolkit where posts should lead:
+
+```js
+// gtm.config.js
+funnel: {
+  ctaUrl: "https://your-site.com/book",
+  ctaText: "Book a session",
+  ctaLine: "Want help with this? [Book a session](https://your-site.com/book).",
+}
+```
+
+- `lint` flags every post that does not link to `ctaUrl` (rule GTM-001). With no `funnel` configured the rule does not run.
+- `fix --auto` appends `ctaLine` to posts that lack the link, once.
+
+### Funnel: be readable by AI assistants
+
+`gtm-toolkit generate --llms` writes `llms.txt`: your site's name and description, every post with its address, date and summary, and your call to action. Assistants read a page like this before deciding what to cite.
+
 ### What’s New in 0.6.0
 - **The quick start works as documented.** `lint`, `audit` and `suggestions` now read `gtm.config.js`, and a post with an unquoted `date:` no longer fails.
 - **Rules that fit your site.** Categories are free unless you list them in `content.categories`. Keyword rules are skipped until you set `seo.keywords`.
 - **`fix` applies fixes.** Three are automatic: date format, read time, and an H1 in the body. The rest are listed as manual work.
 - **`init --yes`** sets a project up with no prompts, for CI and coding agents.
 - **`generate --meta`** writes `seo/meta-tags.json`.
+- **Funnel checks.** A call-to-action rule with an automatic fix, and `generate --llms`.
 - **Built for agents too.** `guide`, `lint --format compact`, and a `fix` that can be run twice.
 - See [CHANGELOG.md](CHANGELOG.md) for the full list.
 

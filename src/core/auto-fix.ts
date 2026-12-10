@@ -7,10 +7,29 @@
 
 export const AUTO_FIXABLE_RULES = ['SEO-002', 'SEO-005', 'SEO-010'];
 
-export const isAutoFixableRule = (rule: string): boolean => AUTO_FIXABLE_RULES.includes(rule);
+// What the project has configured that a fix may need.
+export interface FixContext {
+  ctaUrl?: string;
+  ctaLine?: string;
+}
+
+export const fixContextFromConfig = (config: any): FixContext => ({
+  ctaUrl: config?.funnel?.ctaUrl,
+  ctaLine: config?.funnel?.ctaLine
+});
+
+const CTA_RULE = 'GTM-001';
+
+// The call to action can be added automatically only when the project has
+// written the line to add, and that line contains the link the rule asks for.
+const canAddCta = (ctx: FixContext): boolean =>
+  Boolean(ctx.ctaLine && ctx.ctaUrl && ctx.ctaLine.includes(ctx.ctaUrl.replace(/\/+$/, '')));
+
+export const isAutoFixableRule = (rule: string, ctx: FixContext = {}): boolean =>
+  AUTO_FIXABLE_RULES.includes(rule) || (rule === CTA_RULE && canAddCta(ctx));
 
 // "SEO-002-my-post.md-1" -> "SEO-002"
-export const ruleOfFix = (fix: { id: string; rule?: string }): string => fix.rule ?? (fix.id.match(/^SEO-\d+/)?.[0] ?? '');
+export const ruleOfFix = (fix: { id: string; rule?: string }): string => fix.rule ?? (fix.id.match(/^[A-Z]+-\d+/)?.[0] ?? '');
 
 interface Parts {
   frontmatter: string[];
@@ -110,8 +129,9 @@ function fixBodyH1(content: string): string | null {
 
 // The file with the fix for `rule` applied, or null when it cannot be fixed
 // automatically.
-export function applyAutoFixToContent(content: string, rule: string): string | null {
+export function applyAutoFixToContent(content: string, rule: string, ctx: FixContext = {}): string | null {
   let updated: string | null = null;
+  if (rule === CTA_RULE && canAddCta(ctx)) updated = `${content.trimEnd()}\n\n${ctx.ctaLine}\n`;
   if (rule === 'SEO-002') updated = fixDate(content);
   if (rule === 'SEO-005') updated = fixReadTime(content);
   if (rule === 'SEO-010') updated = fixBodyH1(content);

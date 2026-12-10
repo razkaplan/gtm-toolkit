@@ -44,6 +44,13 @@ export interface GTMConfig {
     optimizeForAI: boolean;
     structuredData: boolean;
   };
+  // Where content should lead a reader. With ctaUrl set, lint flags posts that
+  // do not link to it. With ctaLine set as well, `fix --auto` appends that line.
+  funnel?: {
+    ctaUrl?: string;
+    ctaText?: string;
+    ctaLine?: string;
+  };
   ai?: {
     apiKey?: string;
     model?: string;

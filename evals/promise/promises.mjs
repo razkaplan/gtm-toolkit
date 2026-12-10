@@ -369,6 +369,52 @@ export const PROMISES = [
     },
   },
   {
+    id: "cta-rule",
+    promise: "With a call to action configured, lint flags every post that does not link to it, and stays silent when none is configured",
+    source: 'README: "Funnel: every post leads somewhere"',
+    check: (h) => {
+      const funnel = { ...CONFIG, funnel: { ctaUrl: "https://acme.test/book" } }
+      const without = h.failedRules(h.project(funnel))
+      const withLink = h.failedRules(h.project(funnel, h.post((p) => p + "\nWant help with this? [Book a session](https://acme.test/book).\n")))
+      const unconfigured = h.lint(h.project()).map((f) => f.rule)
+      return has(without, "GTM-001") && !has(withLink, "GTM-001") && !unconfigured.includes("GTM-001")
+    },
+  },
+  {
+    id: "cta-autofix",
+    promise: "With a call-to-action line configured, fix --auto adds it to posts that lack it, once",
+    source: 'README: "Funnel: every post leads somewhere"',
+    check: (h) => {
+      const line = "Want help with this? [Book a session](https://acme.test/book)."
+      const dir = h.project({ ...CONFIG, funnel: { ctaUrl: "https://acme.test/book", ctaLine: line } })
+      h.run(dir, "fix", "content", "--auto")
+      h.run(dir, "fix", "content", "--auto")
+      const text = h.read(dir, "content", "blog", "2024-12-25-release-checklist.md")
+      return text.split(line).length === 2 && text.trimEnd().endsWith(line) && !has(h.failedRules(dir), "GTM-001")
+    },
+  },
+  {
+    id: "llms-txt",
+    promise: "generate --llms writes llms.txt: the site, each post with its address, date and summary, and the call to action",
+    source: 'README: "Funnel: be readable by AI assistants"',
+    check: (h) => {
+      const dir = h.project({ ...CONFIG, funnel: { ctaUrl: "https://acme.test/book", ctaText: "Book a session" } })
+      const r = h.run(dir, "generate", "--llms")
+      const txt = h.read(dir, "public", "llms.txt")
+      fs.writeFileSync(path.join(dir, "public", "llms.txt"), "mine\n")
+      h.run(dir, "generate", "--llms")
+      return (
+        r.status === 0 &&
+        txt.startsWith("# Acme Docs\n") &&
+        /^> Docs for Acme\.$/m.test(txt) &&
+        // Each line carries the date, so an assistant can tell how fresh a post is.
+        txt.includes("- [A Release Checklist That Keeps Your Content Honest](https://acme.test/blog/2024-12-25-release-checklist): 2024-12-25. A five-minute walkthrough") &&
+        txt.includes("[Book a session](https://acme.test/book)") &&
+        h.read(dir, "public", "llms.txt") === "mine\n"
+      )
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",

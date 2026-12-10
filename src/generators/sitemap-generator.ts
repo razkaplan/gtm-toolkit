@@ -4,6 +4,7 @@ import { writeFileSync, readdirSync, statSync, existsSync, readFileSync } from '
 import { join } from 'path';
 import { GTMConfig } from '../types';
 import matter from 'gray-matter';
+import { contentAddress } from '../utils/address';
 
 interface SitemapEntry {
   url: string;
@@ -233,10 +234,7 @@ export class SitemapGenerator {
   // never used: a title is not an address, and a sitemap of addresses that do
   // not exist does harm.
   private generateSlug(filename: string, metadata: ContentMetadata): string {
-    if (metadata.slug) {
-      return metadata.slug.trim().replace(/^\/+|\/+$/g, '');
-    }
-    return filename.replace(/\.(md|mdx)$/, '');
+    return contentAddress(filename, { slug: metadata.slug });
   }
 
   // Calculate content priority based on metadata
