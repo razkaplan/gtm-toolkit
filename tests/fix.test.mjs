@@ -82,3 +82,21 @@ test("a fix that cannot be applied makes the command fail", () => {
   assert.match(fix.all, /Failed: 1/)
   assert.equal(fs.readFileSync(path.join(dir, "content", "blog", "2024-12-25-release-checklist.md"), "utf8"), ambiguous)
 })
+
+test("dates: the file name settles a date that can be read two ways", () => {
+  // 10/01/2025 is the 10th of January or the 1st of October. A file named
+  // 2025-01-10-... says which, and using it clears the file-name rule too.
+  const post = GOOD_POST.replace("date: 2024-12-25", "date: 10/01/2025")
+  const fixed = applyAutoFixToContent(post, "SEO-002", { fileName: "2025-01-10-launch-notes.md" })
+  assert.match(fixed, /^date: 2025-01-10$/m)
+  assert.match(applyAutoFixToContent(post, "SEO-002", { fileName: "2025-10-01-launch-notes.md" }), /^date: 2025-10-01$/m)
+  // A file name that agrees with neither reading settles nothing.
+  assert.equal(applyAutoFixToContent(post, "SEO-002", { fileName: "2025-03-07-launch-notes.md" }), null)
+  assert.equal(applyAutoFixToContent(post, "SEO-002", { fileName: "launch-notes.md" }), null)
+  assert.equal(applyAutoFixToContent(post, "SEO-002"), null)
+
+  const dir = project(CONFIG, { "2025-01-10-launch-notes.md": post })
+  const fix = run(dir, "fix", "content", "--auto")
+  assert.equal(fix.status, 0, fix.all)
+  assert.deepEqual(failed(lintJson(dir)), [], "the date and the file name now agree")
+})

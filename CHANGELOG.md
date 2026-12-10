@@ -7,6 +7,7 @@
 - `generate --llms` writes `llms.txt`, the site index AI assistants read: each post with its address, date and summary, and the call to action. `generate --all` includes it.
 - `guide` prints the whole workflow and every rule on one screen, for people in a hurry and for coding agents.
 - `lint --format compact` prints one line per problem, nothing for a clean file, and one summary line.
+- `fix` settles a date that can be read two ways (10/01/2025) from the file's date prefix, when the two agree.
 - `fix` skips fixes that have already been made, so it can be run again, with or without a plan on disk.
 - The CLI no longer prints Node's punycode deprecation warning on every run.
 - `init --yes` sets a project up without prompts, for CI and coding agents. It writes `gtm.config.js` from flags (`--site-url`, `--site-name`, `--content-path`, `--ga4-id`, `--posthog-key`, `--no-ai-bots`) and changes no other file. It refuses to run without a site URL.

@@ -11,6 +11,9 @@ export const AUTO_FIXABLE_RULES = ['SEO-002', 'SEO-005', 'SEO-010'];
 export interface FixContext {
   ctaUrl?: string;
   ctaLine?: string;
+  // The name of the file being fixed. A date-prefixed name can settle a
+  // frontmatter date that can be read two ways.
+  fileName?: string;
 }
 
 export const fixContextFromConfig = (config: any): FixContext => ({
@@ -84,11 +87,23 @@ export function toIsoDate(raw: string): string | null {
   return null;
 }
 
-function fixDate(content: string): string | null {
+// 10/01/2025 is the 10th of January or the 1st of October. When the file is
+// named for one of those two days, that is the day. A file name that agrees
+// with neither reading settles nothing.
+function dateFromFileName(raw: string, fileName?: string): string | null {
+  const slashed = unquote(raw).match(/^(\d{1,2})[/.](\d{1,2})[/.](\d{4})$/);
+  const named = fileName?.match(/^(\d{4}-\d{2}-\d{2})(?:\D|$)/)?.[1];
+  if (!slashed || !named) return null;
+  const [a, b, year] = [pad(Number(slashed[1])), pad(Number(slashed[2])), slashed[3]];
+  return [`${year}-${a}-${b}`, `${year}-${b}-${a}`].includes(named) ? named : null;
+}
+
+function fixDate(content: string, fileName?: string): string | null {
   const parts = split(content);
   const index = parts.frontmatter.findIndex(line => /^date\s*:/.test(line));
   if (index === -1) return null;
-  const iso = toIsoDate(parts.frontmatter[index].replace(/^date\s*:/, ''));
+  const raw = parts.frontmatter[index].replace(/^date\s*:/, '');
+  const iso = toIsoDate(raw) ?? dateFromFileName(raw, fileName);
   if (!iso) return null;
   parts.frontmatter[index] = `date: ${iso}`;
   return join(parts);
@@ -132,7 +147,7 @@ function fixBodyH1(content: string): string | null {
 export function applyAutoFixToContent(content: string, rule: string, ctx: FixContext = {}): string | null {
   let updated: string | null = null;
   if (rule === CTA_RULE && canAddCta(ctx)) updated = `${content.trimEnd()}\n\n${ctx.ctaLine}\n`;
-  if (rule === 'SEO-002') updated = fixDate(content);
+  if (rule === 'SEO-002') updated = fixDate(content, ctx.fileName);
   if (rule === 'SEO-005') updated = fixReadTime(content);
   if (rule === 'SEO-010') updated = fixBodyH1(content);
   return updated !== null && updated !== content ? updated : null;
