@@ -132,6 +132,15 @@ export const PROMISES = [
     check: (h) => has(h.failedRules(h.project(CONFIG, h.post((p) => p.replace("See [the full list](/docs/checklist) for each rule.", "See the full list for each rule.")))), "SEO-013"),
   },
   {
+    id: "image-is-not-a-link",
+    promise: "An image is not counted as an internal link",
+    source: 'README: SEO rules, "At least one internal link"',
+    check: (h) => {
+      const post = (p) => p.replace("See [the full list](/docs/checklist) for each rule.", "See the full list for each rule.") + "\n![Diagram of the checklist](/img/checklist.png)\n"
+      return has(h.failedRules(h.project(CONFIG, h.post(post))), "SEO-013")
+    },
+  },
+  {
     id: "json-is-json",
     promise: "--format json prints JSON that a program can parse as is",
     source: 'README: "console or JSON output"',

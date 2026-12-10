@@ -19,6 +19,7 @@
 - `sitemap.xml` lists each post at the address it is served at: its `slug` or `permalink` if it has one, otherwise its file name. Addresses used to be guessed from the post title, which produced URLs that did not exist.
 - `robots.txt` has one group per crawler. It used to write `User-agent: *` twice, and groups for "GoogleAnalytics" and "Google-Site-Verification", which are not crawlers.
 - `robots.txt` names the AI crawlers in use today (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, Google-Extended, PerplexityBot, Perplexity-User, CCBot, Applebot-Extended). `allowAIBots` opens or closes all of them.
+- The internal-link rule (SEO-013) no longer counts an image as a link. A post with an image and no link to another page used to pass.
 - `analyze --gaps` builds its prompt from the titles of your own posts. It used to say "no topics recorded".
 
 ### Changed

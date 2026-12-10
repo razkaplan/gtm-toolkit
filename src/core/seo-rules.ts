@@ -355,7 +355,9 @@ export const SEO_RULES: SEOLintRule[] = [
     check: (content: string, frontmatter: any): SEOLintRuleResult => {
       ignore(frontmatter);
       // Look for internal links (relative paths or same domain)
-      const internalLinks = content.match(/\[([^\]]+)\]\((\/[^)]+|#[^)]+)\)/g) || [];
+      // A link to a page or an anchor on this site. An image, ![alt](/img/x.png),
+      // looks the same apart from the leading "!" and is not a link.
+      const internalLinks = content.match(/(?<!!)\[([^\]]+)\]\((\/[^)]+|#[^)]+)\)/g) || [];
 
       if (internalLinks.length === 0) {
         return {
