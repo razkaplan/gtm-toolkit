@@ -1,5 +1,6 @@
 // Configuration management
 import { writeFileSync, existsSync } from 'fs';
+import { resolve } from 'path';
 import { GTMConfig } from '../types';
 
 export function saveConfig(config: GTMConfig, path: string = 'gtm.config.js'): void {
@@ -8,15 +9,18 @@ export function saveConfig(config: GTMConfig, path: string = 'gtm.config.js'): v
 }
 
 export function loadConfig(path: string = 'gtm.config.js'): GTMConfig | null {
-  if (!existsSync(path)) {
+  // Resolve against the project directory. A bare 'gtm.config.js' handed to
+  // require() is looked up as a package name and is never found.
+  const fullPath = resolve(process.cwd(), path);
+  if (!existsSync(fullPath)) {
     return null;
   }
-  
+
   try {
-    delete require.cache[require.resolve(path)];
-    return require(path);
+    delete require.cache[require.resolve(fullPath)];
+    return require(fullPath);
   } catch (error) {
-    console.error('Failed to load config:', error);
+    console.error(`Could not read ${path}: ${(error as Error).message}`);
     return null;
   }
 }

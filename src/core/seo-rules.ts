@@ -6,23 +6,37 @@ import matter from 'gray-matter';
 import { SEOLintRule, SEOLintResult, SEOLintRuleResult, SEOLintReport, SEOLintSummary } from '../types';
 export type { SEOLintResult, SEOLintRule } from '../types';
 
-// Default fallback keywords if none provided in config
-const DEFAULT_PRIMARY_KEYWORDS = ['gtm as code', 'modern marketing'];
-const DEFAULT_SECONDARY_KEYWORDS = ['marketing automation'];
-
-const ALLOWED_CATEGORIES = ['gtm', 'SEO', 'vibe coding', 'OUT-OF-STEALTH'];
-
 const ignore = (..._args: unknown[]): void => {
   void _args;
 };
 
-// Helper to get keywords from options or defaults
-const getKeywords = (options: any) => {
+// What a project can tell the linter about itself, from gtm.config.js.
+// Nothing here has a built-in value: a rule that needs keywords or a category
+// list is skipped until the project provides one.
+const getKeywords = (options: any): { primary: string[]; secondary: string[] } => {
   return {
-    primary: options?.keywords || DEFAULT_PRIMARY_KEYWORDS,
-    secondary: options?.secondaryKeywords || DEFAULT_SECONDARY_KEYWORDS
+    primary: Array.isArray(options?.keywords) ? options.keywords.filter(Boolean) : [],
+    secondary: Array.isArray(options?.secondaryKeywords) ? options.secondaryKeywords.filter(Boolean) : []
   };
 };
+
+const getCategories = (options: any): string[] =>
+  Array.isArray(options?.categories) ? options.categories.filter(Boolean) : [];
+
+// The read time field, in any of the spellings people use.
+const getReadTime = (frontmatter: any): unknown =>
+  frontmatter.readTime ?? frontmatter.Readtime ?? frontmatter.readtime ?? frontmatter.read_time;
+
+// YAML turns an unquoted 2024-12-25 into a Date. Rules compare text, so a
+// Date is written back as YYYY-MM-DD before they run.
+const normalizeDate = (value: unknown): unknown =>
+  value instanceof Date && !Number.isNaN(value.getTime()) ? value.toISOString().slice(0, 10) : value;
+
+export const lintOptionsFromConfig = (config: any): Pick<LintContentOptions, 'keywords' | 'secondaryKeywords' | 'categories'> => ({
+  keywords: config?.seo?.keywords,
+  secondaryKeywords: config?.seo?.secondaryKeywords,
+  categories: config?.content?.categories
+});
 
 // SEO Rules Implementation
 export const SEO_RULES: SEOLintRule[] = [
@@ -54,6 +68,10 @@ export const SEO_RULES: SEOLintRule[] = [
       // Check for primary keyword in first half of title
       const firstHalf = frontmatter.title.toLowerCase().substring(0, titleLength / 2);
       const { primary } = getKeywords(frontmatter._options);
+
+      if (primary.length === 0) {
+        return { passed: true, message: `Title validated: ${titleLength} chars (no keywords configured)` };
+      }
 
       const hasKeyword = primary.some((keyword: string) =>
         firstHalf.includes(keyword.toLowerCase())
@@ -87,7 +105,7 @@ export const SEO_RULES: SEOLintRule[] = [
       }
 
       const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
-      if (!dateRegex.test(frontmatter.date)) {
+      if (typeof frontmatter.date !== 'string' || !dateRegex.test(frontmatter.date)) {
         return {
           passed: false,
           message: `Invalid date format: ${frontmatter.date}`,
@@ -102,23 +120,28 @@ export const SEO_RULES: SEOLintRule[] = [
   {
     id: 'SEO-003',
     name: 'Category Validation',
-    description: 'Category present and from allowed list',
+    description: 'Category present, and from the project\'s list when one is configured',
     severity: 'error',
     check: (content: string, frontmatter: any): SEOLintRuleResult => {
       ignore(content);
-      if (!frontmatter.category) {
+      const allowed = getCategories(frontmatter._options);
+      const allowedHint = allowed.length > 0 ? ` Allowed: ${allowed.join(', ')}` : '';
+
+      if (!frontmatter.category || String(frontmatter.category).trim() === '') {
         return {
           passed: false,
           message: 'Category is required in frontmatter',
-          suggestion: `Add category field. Allowed: ${ALLOWED_CATEGORIES.join(', ')}`
+          suggestion: `Add a category field.${allowedHint}`
         };
       }
 
-      if (!ALLOWED_CATEGORIES.includes(frontmatter.category)) {
+      // Any category is accepted unless the project lists the ones it uses
+      // (content.categories in gtm.config.js).
+      if (allowed.length > 0 && !allowed.includes(frontmatter.category)) {
         return {
           passed: false,
           message: `Invalid category: ${frontmatter.category}`,
-          suggestion: `Use one of: ${ALLOWED_CATEGORIES.join(', ')}`
+          suggestion: `Use one of: ${allowed.join(', ')}`
         };
       }
 
@@ -172,21 +195,21 @@ export const SEO_RULES: SEOLintRule[] = [
   {
     id: 'SEO-005',
     name: 'Read Time',
-    description: 'Readtime present (e.g., "3 min read")',
+    description: 'Read time present as readTime (e.g., "3 min read")',
     severity: 'error',
     check: (content: string, frontmatter: any): SEOLintRuleResult => {
       ignore(content);
-      if (!frontmatter.Readtime && !frontmatter.readtime) {
+      const readtime = getReadTime(frontmatter);
+      if (!readtime) {
         return {
           passed: false,
-          message: 'Readtime is required in frontmatter',
-          suggestion: 'Add Readtime field (e.g., "5 min read")'
+          message: 'Read time is required in frontmatter',
+          suggestion: 'Add a readTime field (e.g., "5 min read")'
         };
       }
 
-      const readtime = frontmatter.Readtime || frontmatter.readtime;
       const readtimeRegex = /^\d+\s+min\s+read$/;
-      if (!readtimeRegex.test(readtime)) {
+      if (typeof readtime !== 'string' || !readtimeRegex.test(readtime)) {
         return {
           passed: false,
           message: `Invalid readtime format: ${readtime}`,
@@ -302,6 +325,9 @@ export const SEO_RULES: SEOLintRule[] = [
       const words = bodyContent.split(/\s+/).slice(0, 100).join(' ').toLowerCase();
 
       const { primary } = getKeywords(frontmatter._options);
+      if (primary.length === 0) {
+        return { passed: true, message: 'No keywords configured (seo.keywords in gtm.config.js); check skipped' };
+      }
       const hasKeyword = primary.some((keyword: string) =>
         words.includes(keyword.toLowerCase())
       );
@@ -562,6 +588,7 @@ export interface LintContentOptions {
   frontmatter?: Record<string, any>;
   keywords?: string[];
   secondaryKeywords?: string[];
+  categories?: string[];
 }
 
 export function lintContent(rawContent: string, filename?: string): SEOLintResult[];
@@ -591,10 +618,15 @@ export function lintContent(
     normalizedOptions.filename ||
     (normalizedOptions.filePath ? path.basename(normalizedOptions.filePath) : undefined);
 
-  // Inject options into frontmatter for rules to access
-  frontmatter._options = {
-    keywords: normalizedOptions.keywords,
-    secondaryKeywords: normalizedOptions.secondaryKeywords
+  // Rules read a copy: the date as text, plus what the project configured.
+  frontmatter = {
+    ...frontmatter,
+    date: normalizeDate(frontmatter.date),
+    _options: {
+      keywords: normalizedOptions.keywords,
+      secondaryKeywords: normalizedOptions.secondaryKeywords,
+      categories: normalizedOptions.categories
+    }
   };
 
   return SEO_RULES.map(rule => {

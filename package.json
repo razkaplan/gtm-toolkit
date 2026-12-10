@@ -11,7 +11,7 @@
     "build": "tsc",
     "dev": "tsc --watch",
     "prepublishOnly": "npm run build",
-    "test": "jest",
+    "test": "npm run build && node --test tests/*.test.mjs",
     "lint": "eslint src/**/*.ts",
     "format": "prettier --write src/**/*.ts",
     "seo:lint": "node dist/cli.js lint",

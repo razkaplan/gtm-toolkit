@@ -24,7 +24,12 @@ ${chalk.cyan('GTM Toolkit')} ${chalk.gray(`v${version}`)}
 ${chalk.gray('Continuous Marketing Automation')}
 `;
 
-console.log(banner);
+// Machine-readable output must be the only thing on stdout.
+const argv = process.argv.slice(2);
+const wantsJson = argv.some((arg, i) => arg === '--format=json' || (arg === 'json' && ['--format', '-f'].includes(argv[i - 1])));
+if (!wantsJson) {
+  console.log(banner);
+}
 
 program
   .command('init')

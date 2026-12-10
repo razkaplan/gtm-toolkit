@@ -3,7 +3,7 @@ import chalk from 'chalk';
 import ora from 'ora';
 import path from 'path';
 import { globSync } from 'glob';
-import { lintContent, summarizeLintResults } from '../core/seo-rules';
+import { lintContent, lintOptionsFromConfig, summarizeLintResults } from '../core/seo-rules';
 import { loadContentFiles } from '../utils/content-loader';
 import { loadConfig } from '../core/config';
 
@@ -16,7 +16,8 @@ export function createLintCommand(): Command {
     .option('-f, --format <type>', 'output format (console, json)', 'console')
     .option('--fail-on-error', 'Set non-zero exit code when errors are found')
     .action(async (paths: string[], options) => {
-      const spinner = ora('Loading content...').start();
+      // In JSON mode only the report goes to stdout; progress stays on stderr and silent.
+      const spinner = ora({ text: 'Loading content...', isSilent: options.format === 'json' }).start();
 
       try {
         const targets = paths.length > 0 ? paths : ['content'];
@@ -49,8 +50,7 @@ export function createLintCommand(): Command {
           const results = lintContent(file.content, {
             filePath: file.path,
             frontmatter: file.frontmatter,
-            keywords: config?.seo?.keywords,
-            secondaryKeywords: config?.seo?.secondaryKeywords
+            ...lintOptionsFromConfig(config)
           });
           const { summary, score } = summarizeLintResults(results);
           return {

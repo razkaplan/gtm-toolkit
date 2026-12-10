@@ -1,0 +1,82 @@
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import fs from "node:fs"
+import path from "node:path"
+import { CONFIG, GOOD_POST, project, run, lintJson, failed } from "./helpers.mjs"
+
+test("lint reads gtm.config.js from the project", () => {
+  const dir = project()
+  const r = run(dir, "lint", "content/blog")
+  assert.doesNotMatch(r.all, /Failed to load config|Cannot find module/, "no stack trace on the first command a user runs")
+  // Proof the config is used: the keyword rule works from seo.keywords.
+  const off = project({ ...CONFIG, seo: { ...CONFIG.seo, keywords: ["zebra crossing"] } })
+  const out = run(off, "lint", "content/blog").all
+  assert.match(out, /SEO-012/)
+  assert.match(out, /zebra crossing/, "the hint names the configured keyword")
+  assert.doesNotMatch(out, /gtm as code|modern marketing/, "not the author's own keywords")
+})
+
+test("the quick start's example post passes with no errors", () => {
+  const dir = project()
+  const r = run(dir, "lint", "content/blog", "--format", "console", "--fail-on-error")
+  assert.equal(r.status, 0, r.all)
+  assert.match(r.stdout, /errors: 0/)
+  assert.deepEqual(failed(lintJson(dir)), [], "nothing fails, warnings included")
+})
+
+test("frontmatter as people write it: unquoted dates, readTime, any category", () => {
+  const variants = {
+    "2024-12-25-unquoted-date.md": GOOD_POST,
+    "2024-12-25-quoted-date.md": GOOD_POST.replace("date: 2024-12-25", 'date: "2024-12-25"'),
+    "2024-12-25-readtime-title-case.md": GOOD_POST.replace("readTime:", "Readtime:"),
+    "2024-12-25-other-category.md": GOOD_POST.replace('category: "playbooks"', 'category: "field notes"'),
+  }
+  const dir = project(CONFIG, variants)
+  const report = lintJson(dir)
+  assert.equal(report.length, 4)
+  for (const entry of report) assert.deepEqual(entry.findings.filter((f) => !f.passed && f.severity === "error").map((f) => f.rule), [], entry.file)
+  // Real problems are still caught.
+  const bad = project(CONFIG, {
+    "2024-12-25-bad.md": GOOD_POST.replace("date: 2024-12-25", "date: December 25th").replace('readTime: "6 min read"\n', "").replace('category: "playbooks"\n', ""),
+    "2024-12-26-wrong-day.md": GOOD_POST,
+  })
+  const badReport = lintJson(bad)
+  const byFile = Object.fromEntries(badReport.map((e) => [path.basename(e.file), e.findings.filter((f) => !f.passed).map((f) => f.rule)]))
+  for (const rule of ["SEO-002", "SEO-003", "SEO-005"]) assert.ok(byFile["2024-12-25-bad.md"].includes(rule), `${rule} still fires`)
+  assert.ok(byFile["2024-12-26-wrong-day.md"].includes("SEO-006"), "a filename date that differs from the frontmatter date is still an error")
+})
+
+test("categories are restricted only when the project lists them", () => {
+  const dir = project({ ...CONFIG, content: { ...CONFIG.content, categories: ["playbooks", "news"] } }, {
+    "2024-12-25-allowed.md": GOOD_POST,
+    "2024-12-25-not-allowed.md": GOOD_POST.replace('category: "playbooks"', 'category: "misc"'),
+  })
+  const report = lintJson(dir)
+  const byFile = Object.fromEntries(report.map((e) => [path.basename(e.file), e.findings.filter((f) => !f.passed).map((f) => f.rule)]))
+  assert.ok(!byFile["2024-12-25-allowed.md"].includes("SEO-003"))
+  assert.ok(byFile["2024-12-25-not-allowed.md"].includes("SEO-003"))
+  const hint = report.find((e) => e.file.endsWith("not-allowed.md")).findings.find((f) => f.rule === "SEO-003").suggestion
+  assert.match(hint, /playbooks, news/)
+})
+
+test("--format json prints JSON and nothing else", () => {
+  const dir = project()
+  const r = run(dir, "lint", "content/blog", "--format", "json")
+  const report = JSON.parse(r.stdout)
+  assert.ok(Array.isArray(report) && report[0].file && report[0].summary && typeof report[0].score === "number")
+})
+
+test("generate writes robots.txt and sitemap.xml from the config", () => {
+  const dir = project()
+  const r = run(dir, "generate", "--all")
+  assert.equal(r.status, 0, r.all)
+  const robots = fs.readFileSync(path.join(dir, "public", "robots.txt"), "utf8")
+  const sitemap = fs.readFileSync(path.join(dir, "public", "sitemap.xml"), "utf8")
+  assert.match(robots, /Sitemap: https:\/\/acme\.test\/sitemap\.xml/)
+  assert.match(robots, /User-agent: GPTBot\nAllow:/)
+  assert.match(sitemap, /<loc>https:\/\/acme\.test\/<\/loc>/)
+  assert.doesNotMatch(robots + sitemap, /example\.com/)
+  const closed = project({ ...CONFIG, robots: { ...CONFIG.robots, allowAIBots: false } })
+  run(closed, "generate", "--robots")
+  assert.match(fs.readFileSync(path.join(closed, "public", "robots.txt"), "utf8"), /User-agent: GPTBot\nDisallow: \//)
+})
