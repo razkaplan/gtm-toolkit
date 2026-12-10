@@ -10,6 +10,7 @@
 - `fix` now works with the plan `suggestions` writes by default. It used to stop with "Markdown plan parsing not implemented". `suggestions` writes a JSON copy of the plan next to the markdown, and `fix` reads that.
 - `fix` applies the fixes it reports. Three are automatic: rewriting a date as YYYY-MM-DD when the day is certain (SEO-002), adding a read time from the word count (SEO-005), and turning an H1 in the body into an H2 (SEO-010). Before, the apply step was a stub: it changed nothing and still exited 0.
 - `fix --dry-run` shows the lines that would change.
+- `generate --meta` writes `seo/meta-tags.json`, filled in from the config. It used to report "Meta tags template generated" and write nothing.
 
 ### Changed
 - Title and summary length, heading order and image alt text are no longer labelled auto-fixable. They need writing, so they are listed as manual work and are never counted as applied.
