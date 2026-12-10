@@ -113,11 +113,24 @@ export async function generateCommand(options: GenerateCommandOptions = {}) {
       }
     }
 
-    // Generate meta tags
+    // Generate meta tags: site-wide defaults as data, for teams that build
+    // their <head> in code. Filled in from the config, never overwritten.
     if (options.meta || options.all) {
       const spinner = ora('Generating meta tags template...').start();
-      // Meta tags generation would go here
-      spinner.succeed('Meta tags template generated');
+      try {
+        const metaRelative = path.join('seo', 'meta-tags.json');
+        const metaPath = path.resolve(metaRelative);
+        if (existsSync(metaPath)) {
+          spinner.info(`Meta tags template already exists at ${metaRelative}. Skipping to avoid overriding.`);
+        } else {
+          mkdirSync(path.dirname(metaPath), { recursive: true });
+          writeFileSync(metaPath, JSON.stringify(buildMetaTemplate(config), null, 2) + '\n', 'utf8');
+          spinner.succeed(`Meta tags template written to ${metaRelative}`);
+        }
+      } catch (error) {
+        spinner.fail('Failed to generate meta tags template');
+        throw error;
+      }
     }
 
     if (config.geo?.enabled && config.analytics?.gsc?.enabled && config.analytics?.gsc?.credentialsPath) {
@@ -264,4 +277,28 @@ ${tableRows.length > 0 ? tableRows.join('\n') : '| No keyword data available | 0
     console.error(chalk.red('❌ Failed to generate keywords.md from Google Search Console data.'));
     console.error(chalk.red((error as Error).message));
   }
+}
+
+// Site-wide meta tag defaults, taken from gtm.config.js.
+export function buildMetaTemplate(config: GTMConfig) {
+  const siteUrl = config.seo.siteUrl.replace(/\/+$/, '');
+  return {
+    title: config.seo.defaultTitle,
+    titleTemplate: `%s | ${config.seo.siteName}`,
+    description: config.seo.defaultDescription,
+    canonicalBase: siteUrl,
+    openGraph: {
+      siteName: config.seo.siteName,
+      type: 'website',
+      url: siteUrl,
+      title: config.seo.defaultTitle,
+      description: config.seo.defaultDescription
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: config.seo.defaultTitle,
+      description: config.seo.defaultDescription
+    },
+    robots: 'index, follow'
+  };
 }
