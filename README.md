@@ -142,7 +142,6 @@ funnel: {
 ### What’s New in 0.6.1
 
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
-- `slop` catches the patterns written without contractions.
 - `lint` no longer reads fenced code blocks as prose.
 
 ### What’s New in 0.6.0
