@@ -692,6 +692,23 @@ export const PROMISES = [
     },
   },
   {
+    id: "plan-names-real-commands",
+    promise: "The plan suggestions writes names only commands and flags this CLI has, gives no time estimates, and --max-per-file limits it",
+    source: 'README: "Commands", the suggestions row',
+    check: (h) => {
+      const dir = h.project(CONFIG, { "2025-01-10-launch-notes.md": MESSY_POST })
+      const r = h.run(dir, "suggestions", "content")
+      const text = r.all + h.read(dir, "fix-execution-plan.md")
+      const real = [...text.matchAll(/gtm-toolkit ([a-z]+)((?: --[a-z-]+)*)/g)].every(([, command, flags]) => {
+        const help = h.run(dir, command, "--help")
+        return help.status === 0 && (flags.match(/--[a-z-]+/g) ?? []).every((flag) => help.stdout.includes(flag))
+      })
+      h.run(dir, "suggestions", "content", "--no-ai", "--max-per-file", "2")
+      const limited = JSON.parse(h.read(dir, "fix-execution-plan.json")).fixes.length === 2
+      return r.status === 0 && real && limited && !/total time|\d+(\.\d+)? (hours|minutes)\b/i.test(text)
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",

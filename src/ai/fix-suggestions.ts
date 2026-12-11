@@ -16,7 +16,6 @@ export interface FixSuggestion {
   confidence: 'high' | 'medium' | 'low';
   impact: string;
   difficulty: 'easy' | 'medium' | 'hard';
-  estimatedTime: string;
   beforeExample?: string;
   afterExample?: string;
   // The lint rule this fix answers, e.g. "SEO-002".
@@ -28,7 +27,6 @@ export interface ExecutionPlan {
     totalIssues: number;
     autoFixableIssues: number;
     manualReviewIssues: number;
-    estimatedTotalTime: string;
     priorityBreakdown: Record<string, number>;
   };
   fixes: FixSuggestion[];
@@ -53,6 +51,9 @@ export class FixSuggestionsGenerator {
       includeAISuggestions = true,
       focusAreas = ['seo', 'content', 'structure']
     } = options;
+    const maxPerFile = options.maxSuggestionsPerFile && options.maxSuggestionsPerFile > 0
+      ? options.maxSuggestionsPerFile
+      : Infinity;
 
     this.fixContext = options.fixContext ?? {};
     const allFixes: FixSuggestion[] = [];
@@ -67,14 +68,16 @@ export class FixSuggestionsGenerator {
           ...(options.lintOptions ?? {})
         });
 
-        // Convert lint results to fix suggestions
-        const lintFixes = this.convertLintResultsToFixes(file.path, lintResults);
-        allFixes.push(...lintFixes);
+        // Convert lint results to fix suggestions: the most important ones
+        // first, and no more than was asked for.
+        const fileFixes = this.prioritizeFixes(this.convertLintResultsToFixes(file.path, lintResults)).slice(0, maxPerFile);
+        allFixes.push(...fileFixes);
 
-        // Generate AI-powered suggestions if enabled
-        if (includeAISuggestions) {
-          const aiSuggestion = this.generateAIInstructionSuggestion(file, focusAreas);
-          allFixes.push(aiSuggestion);
+        // One prompt for a local assistant, for a file that has something to
+        // fix. A clean file has nothing to rewrite, so it gets no prompt and
+        // is not counted as work.
+        if (includeAISuggestions && fileFixes.length > 0) {
+          allFixes.push(this.generateAIInstructionSuggestion(file, focusAreas));
         }
       } catch (error) {
         console.warn(`Error processing file ${file.path}:`, error);
@@ -110,7 +113,6 @@ export class FixSuggestionsGenerator {
           confidence: isAutoFixable ? 'high' : 'medium',
           impact: this.determineImpact(result.rule),
           difficulty: isAutoFixable ? 'easy' : 'medium',
-          estimatedTime: isAutoFixable ? '2-5 min' : '10-30 min',
           rule: result.rule
         };
       });
@@ -132,7 +134,6 @@ export class FixSuggestionsGenerator {
       confidence: 'medium',
       impact: 'Provides structured instructions for your local AI assistant.',
       difficulty: 'hard',
-      estimatedTime: '20-45 min',
       beforeExample: snippet,
       afterExample: undefined
     };
@@ -167,14 +168,6 @@ export class FixSuggestionsGenerator {
       return acc;
     }, {} as Record<string, number>);
 
-    const estimatedTotalMinutes = fixes.reduce((total, fix) => {
-      const timeStr = fix.estimatedTime;
-      const avgTime = this.parseTimeEstimate(timeStr);
-      return total + avgTime;
-    }, 0);
-
-    const estimatedTotalTime = this.formatTotalTime(estimatedTotalMinutes);
-
     const recommendations = this.generateRecommendations(fixes);
     const nextSteps = this.generateNextSteps(fixes, autoFixableIssues, manualReviewIssues);
 
@@ -183,7 +176,6 @@ export class FixSuggestionsGenerator {
         totalIssues: fixes.length,
         autoFixableIssues,
         manualReviewIssues,
-        estimatedTotalTime,
         priorityBreakdown
       },
       fixes,
@@ -245,28 +237,6 @@ export class FixSuggestionsGenerator {
 
 
 
-  private parseTimeEstimate(timeStr: string): number {
-    // Parse "2-5 min" to average minutes (3.5)
-    const match = timeStr.match(/(\d+)(?:-(\d+))?\s*min/);
-    if (!match) return 15; // default
-
-    const min = parseInt(match[1]);
-    const max = match[2] ? parseInt(match[2]) : min;
-    return (min + max) / 2;
-  }
-
-  private formatTotalTime(minutes: number): string {
-    if (minutes < 60) {
-      return `${Math.round(minutes)} minutes`;
-    } else if (minutes < 480) { // 8 hours
-      const hours = Math.round(minutes / 60 * 10) / 10;
-      return `${hours} hours`;
-    } else {
-      const days = Math.round(minutes / 480 * 10) / 10;
-      return `${days} days`;
-    }
-  }
-
   private generateRecommendations(fixes: FixSuggestion[]): string[] {
     const recommendations = [];
 
@@ -275,19 +245,21 @@ export class FixSuggestionsGenerator {
     const seoIssues = fixes.filter(f => f.category === 'seo');
 
     if (autoFixable.length > 0) {
-      recommendations.push(`Start with ${autoFixable.length} auto-fixable issues to get quick wins`);
+      recommendations.push(`Start with the ${autoFixable.length} auto-fixable issues: one command fixes them`);
     }
 
     if (criticalIssues.length > 0) {
-      recommendations.push(`Address ${criticalIssues.length} critical issues first to prevent SEO penalties`);
+      recommendations.push(`Then the ${criticalIssues.length} critical issues: a missing or malformed title, date or summary`);
     }
 
     if (seoIssues.length > fixes.length * 0.5) {
-      recommendations.push('Focus on SEO fundamentals - over 50% of issues are SEO-related');
+      recommendations.push('More than half of the issues are in the frontmatter (title, date, summary)');
     }
 
-    recommendations.push('Review and test changes in staging before applying to production');
-    recommendations.push('Consider setting up automated SEO monitoring to prevent future issues');
+    if (fixes.length > 0) {
+      recommendations.push('Read the changes before you publish them');
+      recommendations.push("Add 'gtm-toolkit lint --fail-on-error' to CI so a new post is checked before it ships");
+    }
 
     return recommendations;
   }
@@ -296,15 +268,16 @@ export class FixSuggestionsGenerator {
     const steps = [];
 
     if (autoFixable > 0) {
-      steps.push(`Run 'gtm-toolkit fix --auto --confidence high' to apply ${autoFixable} automatic fixes`);
+      steps.push(`Run 'gtm-toolkit fix --auto' to apply the ${autoFixable} automatic fixes`);
     }
 
     if (manual > 0) {
-      steps.push(`Review ${manual} issues requiring manual attention (marked in execution plan below)`);
+      steps.push(`Run 'gtm-toolkit fix --worksheet' to list the problems that need words, write the answers, then 'gtm-toolkit fix --apply gtm-fixes.json'`);
     }
 
-    steps.push("Re-run 'gtm-toolkit audit' after applying fixes to measure improvement");
-    steps.push("Set up monitoring: 'gtm-toolkit track --schedule weekly' for ongoing optimization");
+    if (fixes.length > 0) {
+      steps.push("Run 'gtm-toolkit lint' again to confirm what is left");
+    }
 
     return steps;
   }
@@ -326,7 +299,6 @@ export class FixSuggestionsGenerator {
 - **Total Issues Found:** ${summary.totalIssues}
 - **Auto-fixable Issues:** ${summary.autoFixableIssues}
 - **Manual Review Required:** ${summary.manualReviewIssues}
-- **Estimated Total Time:** ${summary.estimatedTotalTime}
 
 ### Priority Breakdown
 ${Object.entries(summary.priorityBreakdown)
@@ -352,7 +324,6 @@ ${fixes
 - **File:** \`${fix.file}\`
 - **Category:** ${fix.category}
 - **Impact:** ${fix.impact}
-- **Time:** ${fix.estimatedTime}
 - **Fix:** ${fix.suggestion}
 ${fix.beforeExample ? `- **Before:** \`${fix.beforeExample}\`` : ''}
 ${fix.afterExample ? `- **After:** \`${fix.afterExample}\`` : ''}
@@ -369,31 +340,14 @@ ${fixes
 - **Difficulty:** ${fix.difficulty}
 - **Impact:** ${fix.impact}
 - **Confidence:** ${fix.confidence}
-- **Time:** ${fix.estimatedTime}
 - **Suggestion:** ${fix.suggestion}
 ${fix.beforeExample ? `- **Current:** \`${fix.beforeExample}\`` : ''}
 ${fix.afterExample ? `- **Suggested:** \`${fix.afterExample}\`` : ''}
 `).join('\n---\n')}
 
-## 🎯 Success Metrics
-
-After implementing these fixes, you should see:
-
-1. **SEO Score Improvement:** Target 15-25% increase in overall SEO compliance
-2. **Search Performance:** Better rankings for target keywords within 2-4 weeks
-3. **User Experience:** Improved content readability and structure
-4. **Technical Health:** Fewer crawl errors and better site architecture
-
-## 💡 Long-term Strategy
-
-1. **Set up automated monitoring** to catch issues early
-2. **Establish content review process** with these SEO standards
-3. **Regular audits** (monthly) to maintain content quality
-4. **Track performance metrics** to measure ROI of optimizations
-
 ---
 
-*This report was generated by GTM Toolkit with optional AI assistant prompts. For questions or support, visit our [documentation](https://gtmascode.dev/docs).*
+*Written by gtm-toolkit suggestions. The prompts in it are for a local assistant: the toolkit calls no model to write this plan. Docs: https://www.gtmascode.dev/docs*
 `;
   }
 }

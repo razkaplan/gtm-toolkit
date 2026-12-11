@@ -26,7 +26,7 @@ export function createSuggestionsCommand(): Command {
     .argument('[path]', 'Content directory to analyze', 'content/')
     .option('-o, --output <file>', 'Output file for execution plan', 'fix-execution-plan.md')
     .option('--no-ai', 'Disable AI suggestions (use SEO linting only)')
-    .option('--max-per-file <number>', 'Maximum suggestions per file', '10')
+    .option('--max-per-file <number>', 'Maximum suggestions per file, most important first', '10')
     .option('--focus <areas>', 'Focus areas (comma-separated): seo,content,structure,technical', 'seo,content,structure')
     .option('--format <type>', 'Output format: markdown, json', 'markdown')
     .option('--preview', 'Preview suggestions without saving to file')
@@ -69,10 +69,14 @@ export function createSuggestionsCommand(): Command {
           fixContext: fixContextFromConfig(config)
         });
 
-        spinner.succeed(`Generated execution plan with ${executionPlan.summary.totalIssues} optimization opportunities`);
+        spinner.succeed(executionPlan.summary.totalIssues === 0
+          ? `No problems found in ${contentFiles.length} ${contentFiles.length === 1 ? 'file' : 'files'}`
+          : `Plan ready: ${executionPlan.summary.totalIssues} ${executionPlan.summary.totalIssues === 1 ? 'item' : 'items'} in ${contentFiles.length} ${contentFiles.length === 1 ? 'file' : 'files'}`);
 
         // Display summary
-        displayExecutionSummary(executionPlan);
+        if (executionPlan.summary.totalIssues > 0) {
+          displayExecutionSummary(executionPlan);
+        }
 
         // Save or preview results
         if (options.preview) {
@@ -119,9 +123,10 @@ function displayExecutionSummary(plan: ExecutionPlan): void {
 
   console.log(chalk.green(`✅ Auto-fixable issues: ${summary.autoFixableIssues}`));
   console.log(chalk.yellow(`👨‍💻 Manual review required: ${summary.manualReviewIssues}`));
-  console.log(chalk.blue(`⏱️  Estimated total time: ${summary.estimatedTotalTime}`));
 
-  console.log('\n' + chalk.gray('🧠 AI prompts in this plan are designed for local assistants (Copilot, Cursor, Claude Desktop, etc.). Copy them into your workflow as needed.'));
+  if (plan.fixes.some(fix => fix.id.startsWith('ai-guidance-'))) {
+    console.log('\n' + chalk.gray('🧠 The plan holds one prompt per file with problems, for a local assistant (Copilot, Cursor, Claude Desktop). The toolkit calls no model itself.'));
+  }
 
   console.log('\n' + chalk.bold('Priority Breakdown:'));
   Object.entries(summary.priorityBreakdown).forEach(([priority, count]) => {
@@ -148,6 +153,9 @@ function displayExecutionSummary(plan: ExecutionPlan): void {
 }
 
 function displayNextSteps(plan: ExecutionPlan): void {
+  if (plan.nextSteps.length === 0 && plan.recommendations.length === 0) {
+    return;
+  }
   console.log('\n' + chalk.bold.cyan('🚀 Recommended Next Steps:'));
   console.log('─'.repeat(50));
 
@@ -155,14 +163,7 @@ function displayNextSteps(plan: ExecutionPlan): void {
     console.log(chalk.cyan(`${i + 1}. ${step}`));
   });
 
-  // Show command examples
-  if (plan.summary.autoFixableIssues > 0) {
-    console.log('\n' + chalk.bold.green('Quick Commands:'));
-    console.log(chalk.green('  gtm-toolkit fix --auto --confidence high  # Apply automatic fixes'));
-    console.log(chalk.green('  gtm-toolkit audit --compare baseline.json  # Measure improvement'));
-  }
-
-  console.log('\n' + chalk.bold.yellow('💡 Pro Tips:'));
+  console.log('\n' + chalk.bold.yellow('💡 Notes:'));
   plan.recommendations.forEach(rec => {
     console.log(chalk.yellow(`  • ${rec}`));
   });
