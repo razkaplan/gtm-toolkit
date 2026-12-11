@@ -52,3 +52,15 @@ test("generate exits 1 when a file cannot be written, and does not report succes
   assert.equal(r.status, 1, r.all)
   assert.doesNotMatch(r.all, /Generation complete/)
 })
+
+// Written after the 2026-12-11 documentation audit: with no gtm.config.js,
+// generate wrote a robots.txt and a sitemap for https://example.com and said
+// nothing about it.
+test("generate refuses to run without gtm.config.js", () => {
+  const dir = project(null)
+  const r = run(dir, "generate", "--all")
+  assert.equal(r.status, 1, r.all)
+  assert.match(r.all, /gtm\.config\.js/)
+  assert.match(r.all, /gtm-toolkit init/, "it says how to get one")
+  assert.deepEqual(fs.readdirSync(dir).sort(), ["content"], "nothing is written: no public/, no reports/, no seo/")
+})
