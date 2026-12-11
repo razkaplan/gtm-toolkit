@@ -76,6 +76,23 @@ interface KeywordPerformanceReport {
   opportunity: 'high' | 'medium' | 'low';
 }
 
+// Queries that tend to bring up an AI overview: questions, comparisons,
+// definitions, and the assistants by name.
+const AI_OVERVIEW_REGEX = '(?i)((^|\\s)(who|what|when|where|why|how|does|do|can|should|is|are|will|did)\\b.*)|(.*\\b(vs|versus|difference between|compare|comparison)\\b.*)|(.*\\b(ai overview|ai overview:|overview|summary|definition|meaning)\\b.*)|(.*\\b(chatgpt|gemini|bard|copilot|perplexity|claude)\\b.*)';
+
+// Search Console filters are RE2, which takes flags at the front: (?i) for
+// ignore-case. JavaScript rejects that spelling, so the expression is checked
+// without the group and sent with it.
+export function checkedSearchConsoleRegex(regex: string = AI_OVERVIEW_REGEX): string {
+  const flags = regex.match(/^\(\?([a-zA-Z]+)\)/);
+  try {
+    new RegExp(flags ? regex.slice(flags[0].length) : regex, flags && flags[1].includes('i') ? 'i' : '');
+  } catch (e) {
+    throw new Error(`Invalid regex provided for AI Overview keywords: ${(e as Error).message}`);
+  }
+  return regex;
+}
+
 export class GoogleSearchConsoleClient {
   private auth!: GoogleAuth;
   private searchConsole!: searchconsole_v1.Searchconsole;
@@ -103,7 +120,6 @@ export class GoogleSearchConsoleClient {
       });
 
       this.isInitialized = true;
-      console.log('Google Search Console client initialized successfully');
     } catch (error) {
       console.error('Failed to initialize Google Search Console:', error);
       throw error;
@@ -548,13 +564,7 @@ export class GoogleSearchConsoleClient {
 
     const endDate = options.endDate || new Date().toISOString().split('T')[0];
     const startDate = options.startDate || new Date(Date.now() - 28 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-    const regex = options.regex || '(?i)((^|\\s)(who|what|when|where|why|how|does|do|can|should|is|are|will|did)\\b.*)|(.*\\b(vs|versus|difference between|compare|comparison)\\b.*)|(.*\\b(ai overview|ai overview:|overview|summary|definition|meaning)\\b.*)|(.*\\b(chatgpt|gemini|bard|copilot|perplexity|claude)\\b.*)';
-
-    try {
-      new RegExp(regex);
-    } catch (e) {
-      throw new Error(`Invalid regex provided for AI Overview keywords: ${(e as Error).message}`);
-    }
+    const regex = checkedSearchConsoleRegex(options.regex);
 
     const response = await this.searchConsole.searchanalytics.query({
       siteUrl: this.siteUrl,
