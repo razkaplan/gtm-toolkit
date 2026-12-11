@@ -30,7 +30,7 @@ export interface SlopOptions {
   emDashes?: 'none' | 'sparing';
 }
 
-const BANNED_WORDS = [
+export const BANNED_WORDS = [
   'delve', 'foster', 'leverage', 'utilize', 'facilitate', 'empower', 'streamline', 'robust', 'cutting-edge',
   'paradigm shift', 'game changer', 'game-changer', 'this is huge', 'this changes everything', 'tapestry', 'realm',
   'beacon', 'multifaceted', 'meticulous', 'intricate', 'paramount', 'transformative', 'elevate', 'embark',
@@ -38,14 +38,14 @@ const BANNED_WORDS = [
   'groundbreaking', 'unlock the power', 'unlock the potential', 'evolving landscape', 'indelible mark'
 ];
 
-const EMPTY_PHRASES = [
+export const EMPTY_PHRASES = [
   "it's worth noting", 'it is worth noting', "it's important to note", 'it is important to note',
   'at the end of the day', 'when it comes to', 'at its core', "in today's world", "in today's fast-paced",
   'in the age of', 'in the world of', 'the reality is', 'the truth is', 'in terms of', 'with regard to',
   'in order to', 'going forward', 'in this article', "let's dive in", 'dive deep into', 'navigate the complexities'
 ];
 
-const EMPTY_ADVERBS = [
+export const EMPTY_ADVERBS = [
   'just', 'literally', 'honestly', 'simply', 'actually', 'truly', 'fundamentally', 'importantly', 'crucially',
   'inherently', 'inevitably'
 ];

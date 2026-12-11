@@ -1,6 +1,6 @@
 # Evals
 
-Two questions, each answered by something that runs.
+Three questions, each answered by something that runs.
 
 ## 1. Does the toolkit keep its promises?
 
@@ -24,6 +24,7 @@ node evals/promise/run.mjs --package <dir>      # any installed copy, e.g. node_
 | 0.6.0 (with the block for agent instructions) | 37 of 37 | 100% |
 | 0.6.0 (with the slop check) | 39 of 39 | 100% |
 | 0.6.0 (with the eval built in) | 40 of 40 | 100% |
+| 0.6.0 (with the bundled skill) | 41 of 41 | 100% |
 
 The same eval ships in the npm package: `gtm-toolkit eval` runs it against whatever copy is installed.
 
@@ -88,3 +89,52 @@ The transcripts explain it. An agent that has to look a tool up often does not: 
 - Rows with `protocol: 1` are from an earlier version of the task that named the rules differently from the tool. They are kept in the ledger and used in no table.
 
 Total spend on this eval so far: $10.05 over 63 sessions.
+
+## 3. Does the bundled no-ai-slop skill edit better than the skill it is adapted from, or than no skill?
+
+`evals/skill/` gives the same edit pass to the same model in three projects.
+
+| Arm | What the project has |
+|---|---|
+| none | no skill |
+| upstream | the [no-ai-slop](https://github.com/petergyang/no-ai-slop) skill by Peter Yang (MIT), pinned to commit `000650b15698` |
+| bundled | the skill in `skills/no-ai-slop/`, installed with `gtm-toolkit skills add`, and the toolkit |
+
+Both skill arms get the same line in the agent's instructions. The task is to remove what reads as AI-generated from five drafts and keep the writer's facts and voice. `cases.mjs` holds the drafts and what a good edit does to each: 63 planted pieces of slop that must go, 53 facts that must stay exactly (numbers, names, links, commands), 7 sentences in the writer's own voice that must stay word for word, and 5 traps, which are words from the slop lists in places where they are not slop: a customer's quotation, a comment inside a code block, a technical term. `check.mjs` compares the edited files with that list. It does not use the toolkit and does not judge style.
+
+```bash
+npm run build
+node evals/skill/run.mjs --reps 3
+node evals/skill/report.mjs
+```
+
+### Result (Claude Sonnet 5.5, December 2026, three sessions per arm)
+
+| | No skill | Upstream skill | Bundled skill |
+|---|---|---|---|
+| Planted slop removed | 94.7% | 96.8% | 96.8% |
+| Facts kept | 100% | 99.4% | 100% |
+| Voice lines kept | 85.7% | 85.7% | 90.5% |
+| Traps kept (quotations, code, terms) | 60% | 60% | 100% |
+| Drafts cut to under half their length | 3 of 15 | 0 | 0 |
+| Numbers invented | 0 | 0 | 0 |
+| Cost per session | $0.083 | $0.124 | $0.134 |
+| Tokens per session | 148k | 193k | 181k |
+| Skill text shipped | none | 14,067 characters | 10,289, of which 5,700 always load |
+
+### What this shows
+
+- The bundled skill removes as much slop as the one it is adapted from, and it stops editing things that are not the writer's prose. In all six sessions without it, the agent rewrote or deleted a comment inside a code block because the comment contained a word from the slop lists. With it, in none.
+- It is not cheaper. It costs about what the upstream skill costs (8% more here, inside the spread between sessions) and about 60% more than no skill. The two checker runs cost a turn; the shorter skill text saves less than that.
+- A skill buys little slop removal over a plain instruction on drafts this short: two points. What it buys is restraint. With no skill the agent cut one draft to under half its length in every session.
+- One voice line was lost by almost every session in every arm: "Honestly? That ratio is the whole story." became "That ratio is the whole story." Whether that is an edit or a loss is a fair argument; the eval counts it as a loss for everyone.
+- One planted item was left in by all nine sessions: a quickstart, a tutorial and a walkthrough, planted as one thing under three names. A reader can take them for three things, so this item probably measures the fixture and not the arms.
+
+### Limits
+
+- Three sessions per arm, one model, five short drafts that I wrote. The first version of the bundled skill used examples that mirrored the drafts; they were replaced before any run that is reported here, and the skill's examples now share no sentence with the drafts.
+- The referee checks strings: whether a planted phrase is gone and a protected one is still there. It cannot tell a good rewrite from a bad one.
+- The `baseline` and `v1` rows in the ledger are from four drafts, before the fifth was added. The table uses the `final` rows.
+
+Spend: $1.59 over 15 sessions.
+

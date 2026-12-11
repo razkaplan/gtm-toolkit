@@ -1,8 +1,8 @@
 {
   "label": "0.6.0",
   "version": "0.6.0",
-  "kept": 40,
-  "total": 40,
+  "kept": 41,
+  "total": 41,
   "score": 100,
   "results": [
     {
@@ -231,6 +231,12 @@
       "id": "eval-built-in",
       "promise": "gtm-toolkit eval checks the installed copy against the promises in this README and prints the score; it exits 1 when one is broken",
       "source": "README: \"Check your install\"",
+      "pass": true
+    },
+    {
+      "id": "skill-installs",
+      "promise": "skills add no-ai-slop copies the bundled skill into the project's .claude/skills, and never replaces a copy someone has edited unless told to",
+      "source": "README: \"The no-ai-slop skill\"",
       "pass": true
     },
     {
