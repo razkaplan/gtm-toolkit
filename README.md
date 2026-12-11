@@ -41,13 +41,13 @@ npx gtm-toolkit generate --all
 | `gtm-toolkit fix [path]` | Makes the mechanical fixes (`--auto`), lists the rest in a worksheet (`--worksheet`), writes your answers in (`--apply`). |
 | `gtm-toolkit suggestions [path]` | Writes the plan `fix` works from: `fix-execution-plan.md` and `.json`. |
 | `gtm-toolkit generate` | Writes `robots.txt`, `sitemap.xml`, `llms.txt` and `seo/meta-tags.json`. Leaves a file that exists alone unless you pass `--force`. |
-| `gtm-toolkit audit` | Summarises lint results across content (`--content`) and checks that robots.txt and sitemap.xml exist (`--technical`). |
+| `gtm-toolkit audit` | Summarises lint results across content (`--content`) and checks that robots.txt and sitemap.xml exist (`--technical`). With no flag it does both. |
 | `gtm-toolkit analyze` | Prints or saves a prompt for a local assistant (`--gaps`, `--competitor <url>`). `--keywords` needs Search Console credentials or an AI API key. |
 | `gtm-toolkit guide` | The whole workflow and every rule on one screen. `--agents` prints a block for AGENTS.md. |
 | `gtm-toolkit eval` | Checks this install against the promises in this README. |
 | `gtm-toolkit skills` | Lists and installs the bundled agent skills. |
 
-Run any command with `--help` for its options.
+Run any command with `--help` for its options. A command that could not do what was asked exits 1: `generate` when a file cannot be written, `analyze --keywords` without credentials, and `init`, `generate`, `audit` or `analyze` given a word where a flag was meant (`generate robots` for `generate --robots`).
 
 ## What the toolkit gives you
 
@@ -148,6 +148,7 @@ funnel: {
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `lint` no longer reads fenced code blocks as prose.
 - `robots.customRules` is written into robots.txt.
+- Exit codes: `analyze --keywords` without credentials, a `generate` that cannot write, and a word where a flag was meant all exit 1. `audit` with no flag runs both audits.
 - `init` uses the framework it detects. `--framework` used to default to `nextjs` and win.
 - `init` no longer replaces a `gtm.config.js` that exists unless you pass `--force` or answer yes to its question.
 - `generate --force` writes the chosen files again, so `sitemap.xml` and `llms.txt` can follow new posts. Without it nothing is overwritten.
@@ -242,7 +243,7 @@ Found while checking the documentation against the published package. They are l
 
 - The sitemap and `llms.txt` read three folders under `content.contentPath`: `blog`, `service` and `project`.
 - The sitemap always lists `/`, `/about`, `/services`, `/blog` and `/contact`.
-- `analyze --keywords` exits 0 when it stops for lack of credentials. `audit` and `generate` always exit 0.
+- `audit` is a report: it exits 0 whatever it finds. To fail a build on content problems, use `lint --fail-on-error`.
 - `.mdx` files are linted but fail the file-name rule (SEO-006).
 
 ## Evals

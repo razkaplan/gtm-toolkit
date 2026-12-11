@@ -85,6 +85,7 @@ export async function analyzeCommand(options: AnalyzeCommandOptions = {}) {
       } catch (error) {
         spinner.fail('Failed to load GTM Toolkit configuration.');
         console.error(chalk.red((error as Error).message));
+        process.exitCode = 1;
         return;
       }
 
@@ -104,6 +105,7 @@ export async function analyzeCommand(options: AnalyzeCommandOptions = {}) {
       if (!credentials && !config.ai?.apiKey) {
         spinner.fail('Either GSC credentials or AI API Key is required for keyword research.');
         console.log(chalk.yellow('Configure analytics.gsc or ai.apiKey in gtm.config.js.'));
+        process.exitCode = 1;
         return;
       }
 
@@ -148,6 +150,7 @@ export async function analyzeCommand(options: AnalyzeCommandOptions = {}) {
       } catch (error) {
         spinner.fail('Keyword research failed.');
         console.error(chalk.red((error as Error).message));
+        process.exitCode = 1;
         return;
       }
 
@@ -158,5 +161,6 @@ export async function analyzeCommand(options: AnalyzeCommandOptions = {}) {
 
   } catch (error) {
     console.error(chalk.red('❌ Analysis failed:'), error);
+    process.exitCode = 1;
   }
 }

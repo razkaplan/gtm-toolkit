@@ -64,6 +64,7 @@ export async function generateCommand(options: GenerateCommandOptions = {}) {
     }
   } catch (error) {
     console.error(chalk.red('❌ Failed to load config:'), error);
+    process.exitCode = 1;
     return;
   }
 
@@ -187,7 +188,8 @@ export async function generateCommand(options: GenerateCommandOptions = {}) {
 
     console.log(chalk.green('✅ Generation complete!'));
   } catch (error) {
-    console.error(chalk.red('❌ Generation failed:'), error);
+    console.error(chalk.red(`❌ Generation failed: ${(error as Error).message}`));
+    process.exitCode = 1;
   } finally {
     try {
       await ensureStrategyDocs(config, Boolean(options.force));
