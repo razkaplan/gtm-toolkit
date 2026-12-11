@@ -22,6 +22,7 @@
 - The AI overview keyword export (`reports/ai-overview-keywords.csv`, written by `generate` when Search Console is connected) no longer fails on every run. Its default filter starts with `(?i)`, which Search Console accepts and JavaScript does not, and the export checked the filter with JavaScript before sending it. The filter is now checked without the flag group and sent with it.
 - `init` with prompts adds `secrets/` to `.gitignore` when it stores a Search Console key there. It used to print "(git-ignored)" and never write the file.
 - `init` no longer prints `export GSC_CREDENTIALS_FILE=...`. No code reads that variable; the path is in `gtm.config.js` under `analytics.gsc.credentialsPath`.
+- `robots.allowAIBots: false` closes only the AI crawlers. It also dropped the groups for Googlebot, Googlebot-Image, bingbot, facebookexternalhit and Twitterbot. Those crawlers then fell under the group for every crawler, so they were not blocked, but they lost their own rules.
 
 ### Added
 - `generate --force` writes the chosen files again when they exist: `robots.txt`, `sitemap.xml`, `llms.txt`, `seo/meta-tags.json` and `reports/keywords.md`. Without the flag nothing is overwritten, as before, and the message for a skipped file names the flag. `reports/competitors.md` and `reports/target-audience.md` are notes a person writes and are never written twice.
