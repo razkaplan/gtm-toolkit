@@ -148,6 +148,7 @@ funnel: {
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `lint` no longer reads fenced code blocks as prose.
 - `robots.customRules` is written into robots.txt.
+- `sitemap.xml` lists the home page, your posts and the pages you name in `sitemap.pages`. It used to list `/about`, `/services`, `/blog` and `/contact` for every site.
 - `init` adds `secrets/` to `.gitignore` when it stores a Search Console key there, and no longer writes a Gemini API key into `gtm.config.js`: set `GEMINI_API_KEY`.
 - `.mdx` posts pass the file-name rule (SEO-006).
 - `suggestions` and `fix` no longer recommend commands that do not exist or print time estimates, `--max-per-file` works, and a clean project has nothing left to review.
@@ -206,6 +207,7 @@ Keys you add when you want what they switch on:
 | `content.categories` | Posts must use one of these categories. Without it, any category passes. |
 | `funnel.ctaUrl`, `funnel.ctaText`, `funnel.ctaLine` | Rule GTM-001, its automatic fix, and the call to action in llms.txt. |
 | `writing.emDashes: 'none'` | Every em dash is a hard `slop` finding. |
+| `sitemap.pages` | Pages to list in sitemap.xml besides the home page and the posts, such as `['/about', '/pricing']`. Nothing else is guessed. |
 | `robots.customRules` | Lines added to robots.txt, such as `'Disallow: /drafts/'`. A line before any `User-agent:` line joins the group for every crawler. A `User-agent:` line starts a group, and replaces the generated group for that crawler. |
 | `robots.allowAIBots: false` | AI crawlers are listed as disallowed in robots.txt. |
 | `analytics.gsc` | Search Console credentials, by file path. `analyze --keywords` needs this or a Gemini API key. |
@@ -251,7 +253,6 @@ The package also exports `generateRobots`, `generateSitemap`, `researchKeywords`
 Found while checking the documentation against the published package. They are listed here so nobody finds them the hard way.
 
 - The sitemap and `llms.txt` read three folders under `content.contentPath`: `blog`, `service` and `project`.
-- The sitemap always lists `/`, `/about`, `/services`, `/blog` and `/contact`.
 - `audit` is a report: it exits 0 whatever it finds. To fail a build on content problems, use `lint --fail-on-error`.
 
 ## Evals

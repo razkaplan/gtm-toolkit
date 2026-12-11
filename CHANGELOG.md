@@ -30,6 +30,8 @@
 - `analyze --keywords` prints one JSON document: the Search Console queries, the keyword ideas and the prompt for a local assistant under `prompt`. It used to print two documents with a line of text between them. Two analyses in one run (`--gaps --competitor <url>`) also print one document, keyed by analysis.
 - The plan and the console output carry no time estimates ("Estimated total time: 1.8 hours") and no promised results ("15-25% increase", "better rankings within 2-4 weeks", "prevent SEO penalties"). Nobody measured them. `estimatedTime` and `summary.estimatedTotalTime` are gone from `fix-execution-plan.json`.
 - `init` no longer asks for a Gemini API key and never writes one into `gtm.config.js`, a file that is committed. `analyze --keywords` reads the key from the `GEMINI_API_KEY` environment variable. `ai.apiKey` in an existing config is still read. If your config holds a key and the file is in git, move the key to the environment and rotate it.
+- `sitemap.xml` lists the home page, the posts, and the pages named in the new `sitemap.pages` config key. It used to list `/about`, `/services`, `/blog` and `/contact` for every site, whether or not the site had them. If your site has those pages, add them: `sitemap: { pages: ['/about', '/blog'] }`.
+- Sitemap priority no longer depends on the category. Posts in "gtm", "SEO" and "OUT-OF-STEALTH" got +0.1, a leftover from the author's own site.
 
 ## [0.6.0] - 2026-12-10
 

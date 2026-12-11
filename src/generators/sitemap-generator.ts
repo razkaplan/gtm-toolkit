@@ -270,14 +270,6 @@ export class SitemapGenerator {
       priority += 0.05; // Substantial content
     }
     
-    // Priority by category
-    if (metadata.category) {
-      const highPriorityCategories = ['gtm', 'SEO', 'OUT-OF-STEALTH'];
-      if (highPriorityCategories.includes(metadata.category)) {
-        priority += 0.1;
-      }
-    }
-    
     // Cap at 1.0
     return Math.min(priority, 1.0);
   }
