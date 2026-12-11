@@ -1,8 +1,8 @@
 {
   "label": "0.6.0",
   "version": "0.6.0",
-  "kept": 39,
-  "total": 39,
+  "kept": 40,
+  "total": 40,
   "score": 100,
   "results": [
     {
@@ -225,6 +225,12 @@
       "id": "slop-leaves-good-writing",
       "promise": "slop reports nothing hard in plain writing, and does not read code blocks, inline code or quoted text",
       "source": "README: \"Catch AI slop before it ships\"",
+      "pass": true
+    },
+    {
+      "id": "eval-built-in",
+      "promise": "gtm-toolkit eval checks the installed copy against the promises in this README and prints the score; it exits 1 when one is broken",
+      "source": "README: \"Check your install\"",
       "pass": true
     },
     {

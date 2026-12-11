@@ -549,6 +549,18 @@ export const PROMISES = [
     },
   },
   {
+    id: "eval-built-in",
+    promise: "gtm-toolkit eval checks the installed copy against the promises in this README and prints the score; it exits 1 when one is broken",
+    source: 'README: "Check your install"',
+    check: (h) => {
+      // Run on one other promise, so the eval does not run itself.
+      const one = h.run(h.project(), "eval", "--only", "valid-post-passes")
+      const list = h.run(h.project(), "eval", "--list")
+      const none = h.run(h.project(), "eval", "--only", "no-such-promise")
+      return one.status === 0 && /1 of 1 promises kept, 100%/.test(one.stdout) && /promises\s+built in/.test(list.stdout) && /agent/.test(list.stdout) && none.status === 1
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",

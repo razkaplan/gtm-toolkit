@@ -21,6 +21,7 @@ import { createSuggestionsCommand } from './commands/suggestions';
 import { createFixCommand } from './commands/fix';
 import { createLintCommand } from './commands/lint';
 import { createSlopCommand } from './commands/slop';
+import { createEvalCommand } from './commands/eval';
 import { buildAgentBlock, buildGuide } from './core/guide';
 
 const program = new Command();
@@ -42,6 +43,7 @@ const argv = process.argv.slice(2);
 const machineFormats = ['json', 'compact'];
 const wantsPlainOutput =
   argv[0] === 'guide' ||
+  argv[0] === 'eval' ||
   // The worksheet is read and written by scripts and agents.
   argv.some(arg => arg === '--apply' || arg.startsWith('--apply=') || arg === '--worksheet' || arg.startsWith('--worksheet=')) ||
   argv.some((arg, i) => machineFormats.some(f => arg === `--format=${f}`) || (machineFormats.includes(arg) && ['--format', '-f'].includes(argv[i - 1])));
@@ -104,6 +106,7 @@ program.addHelpText('after', '\nNew here, or a coding agent? Run `gtm-toolkit gu
 
 program.addCommand(createLintCommand());
 program.addCommand(createSlopCommand());
+program.addCommand(createEvalCommand());
 program.addCommand(createSuggestionsCommand());
 program.addCommand(createFixCommand());
 
