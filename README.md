@@ -148,6 +148,7 @@ funnel: {
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `lint` no longer reads fenced code blocks as prose.
 - `robots.customRules` is written into robots.txt.
+- `.mdx` posts pass the file-name rule (SEO-006).
 - `suggestions` and `fix` no longer recommend commands that do not exist or print time estimates, `--max-per-file` works, and a clean project has nothing left to review.
 - `analyze` prints only JSON on stdout, and `--output` works with `--gaps` and `--keywords` as well as `--competitor`.
 - Exit codes: `analyze --keywords` without credentials, a `generate` that cannot write, and a word where a flag was meant all exit 1. `audit` with no flag runs both audits.
@@ -246,7 +247,6 @@ Found while checking the documentation against the published package. They are l
 - The sitemap and `llms.txt` read three folders under `content.contentPath`: `blog`, `service` and `project`.
 - The sitemap always lists `/`, `/about`, `/services`, `/blog` and `/contact`.
 - `audit` is a report: it exits 0 whatever it finds. To fail a build on content problems, use `lint --fail-on-error`.
-- `.mdx` files are linted but fail the file-name rule (SEO-006).
 
 ## Evals
 

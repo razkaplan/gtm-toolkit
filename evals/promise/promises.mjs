@@ -709,6 +709,15 @@ export const PROMISES = [
     },
   },
   {
+    id: "mdx-posts-lint-clean",
+    promise: "An .mdx post is held to the same rules as a .md post, the file-name rule included",
+    source: "README: lint checks markdown; .mdx files are picked up by default",
+    check: (h) => {
+      const dir = h.project(CONFIG, { "2024-12-25-release-checklist.mdx": GOOD_POST })
+      return h.failedRules(dir).length === 0 && has(h.failedRules(h.project(CONFIG, { "release-checklist.mdx": GOOD_POST })), "SEO-006")
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",

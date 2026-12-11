@@ -241,16 +241,17 @@ export const SEO_RULES: SEOLintRule[] = [
         return {
           passed: false,
           message: 'Filename not provided for validation',
-          suggestion: 'Ensure filename follows YYYY-MM-DD-slug.md format'
+          suggestion: 'Ensure filename follows YYYY-MM-DD-slug.md format (.mdx works too)'
         };
       }
 
-      const filenameRegex = /^\d{4}-\d{2}-\d{2}-.+\.md$/;
+      // .md and .mdx: both are linted, so both are valid names.
+      const filenameRegex = /^\d{4}-\d{2}-\d{2}-.+\.mdx?$/;
       if (!filenameRegex.test(filename)) {
         return {
           passed: false,
           message: `Invalid filename format: ${filename}`,
-          suggestion: 'Use YYYY-MM-DD-slug.md format'
+          suggestion: 'Use YYYY-MM-DD-slug.md format (.mdx works too)'
         };
       }
 
