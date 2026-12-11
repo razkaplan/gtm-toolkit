@@ -6,7 +6,7 @@ import fs from 'fs-extra';
 import { globSync } from 'glob';
 import { GTMConfig } from '../types';
 import { saveConfig } from '../core/config';
-import { detectFramework } from '../utils/framework-detector';
+import { detectFramework, getFrameworkConfig } from '../utils/framework-detector';
 import { installDependencies } from '../utils/package-manager';
 
 interface InitCommandOptions {
@@ -61,20 +61,29 @@ export async function initCommand(options: InitCommandOptions = {}) {
     return;
   }
 
-  // Detect current framework
+  // The framework: the --framework flag if it was passed, otherwise what the
+  // project's package.json and config files say, otherwise nextjs settings.
   const detectedFramework = detectFramework();
   const rawFramework = options.framework || detectedFramework || 'nextjs';
   const validFrameworks: GTMConfig['framework'][] = ['nextjs', 'nuxt', 'astro', 'custom'];
   const framework: GTMConfig['framework'] = validFrameworks.includes(rawFramework as GTMConfig['framework'])
     ? (rawFramework as GTMConfig['framework'])
     : 'custom';
+  // The folders that framework serves from and keeps content in.
+  const folders = getFrameworkConfig(rawFramework);
 
-  console.log(chalk.gray(`Detected framework: ${framework}`));
+  if (options.framework) {
+    console.log(chalk.gray(`Framework: ${framework} (from --framework)`));
+  } else if (detectedFramework) {
+    console.log(chalk.gray(`Detected framework: ${rawFramework}${framework === 'custom' ? ' (recorded as custom)' : ''}`));
+  } else {
+    console.log(chalk.gray('No framework detected. Using nextjs settings; pass --framework to choose another.'));
+  }
 
   const detectedMetadata = await scanSiteMetadata();
 
   if (options.yes) {
-    await initWithoutPrompts(options, framework, detectedMetadata);
+    await initWithoutPrompts(options, framework, folders, detectedMetadata);
     return;
   }
 
@@ -118,7 +127,7 @@ export async function initCommand(options: InitCommandOptions = {}) {
       type: 'input',
       name: 'contentPath',
       message: 'Where is your content located?',
-      default: framework === 'nextjs' ? 'content' : 'src/content'
+      default: options.contentPath || folders.contentDir
     },
     {
       type: 'input',
@@ -307,7 +316,7 @@ export async function initCommand(options: InitCommandOptions = {}) {
     content: {
       contentPath: generalAnswers.contentPath,
       blogPath: `${generalAnswers.contentPath}/blog`,
-      outputPath: framework === 'nextjs' ? 'public' : 'dist'
+      outputPath: folders.publicDir
     },
     robots: {
       allowAIBots: generalAnswers.allowAIBots,
@@ -417,6 +426,7 @@ export async function initCommand(options: InitCommandOptions = {}) {
 async function initWithoutPrompts(
   options: InitCommandOptions,
   framework: GTMConfig['framework'],
+  folders: { publicDir: string; contentDir: string },
   detected: SiteMetadataScanResult
 ): Promise<void> {
   const siteUrl = (options.siteUrl || detected.siteUrl || '').trim().replace(/\/+$/, '');
@@ -426,7 +436,7 @@ async function initWithoutPrompts(
     return;
   }
   const siteName = (options.siteName || detected.siteName || new URL(siteUrl).hostname).trim();
-  const contentPath = (options.contentPath || 'content').replace(/\/+$/, '');
+  const contentPath = (options.contentPath || folders.contentDir).replace(/\/+$/, '');
 
   const analytics: GTMConfig['analytics'] = {};
   if (options.ga4Id) {
@@ -453,7 +463,7 @@ async function initWithoutPrompts(
     content: {
       contentPath,
       blogPath: `${contentPath}/blog`,
-      outputPath: framework === 'nextjs' ? 'public' : 'dist'
+      outputPath: folders.publicDir
     },
     robots: {
       allowAIBots: options.aiBots !== false,
