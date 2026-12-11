@@ -36,7 +36,7 @@ export function buildGuide(): string {
     '',
     'Other commands:',
     '  gtm-toolkit init --yes --site-url <url>       write gtm.config.js without prompts',
-    '  gtm-toolkit generate --all                    robots.txt, sitemap.xml, llms.txt, seo/meta-tags.json (never overwrites)',
+    '  gtm-toolkit generate --all                    robots.txt, sitemap.xml, llms.txt, seo/meta-tags.json (add --force to refresh files that exist)',
     '  gtm-toolkit lint <path> --format json         every rule for every file, as JSON',
     '  gtm-toolkit fix <path> --dry-run --auto       show the lines that would change',
     '  gtm-toolkit slop <path> --format compact      AI-writing patterns, one line per finding: file, line, pattern, fix',

@@ -77,6 +77,7 @@ program
   .option('-m, --meta', 'generate meta tags template')
   .option('-l, --llms', 'generate llms.txt, the site index for AI assistants')
   .option('--all', 'generate all files')
+  .option('--force', 'write the chosen files again when they exist (the default never overwrites)')
   .action(generateCommand);
 
 program

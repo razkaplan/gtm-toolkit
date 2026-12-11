@@ -113,7 +113,9 @@ export class KeywordsResearchTool {
         date: options.endDate
       }));
     } catch (error) {
-      console.error('Failed to fetch GSC data:', error);
+      // The reason on one line. A stack trace from the auth library says
+      // nothing a user can act on.
+      console.error(`Failed to fetch Search Console data: ${(error as Error).message}`);
       return [];
     }
   }

@@ -25,6 +25,8 @@ npx gtm-toolkit lint content/blog
 npx gtm-toolkit generate --all
 ```
 
+`generate` leaves a file that exists alone. After adding posts, refresh the two files that list them with `npx gtm-toolkit generate --sitemap --llms --force`.
+
 `init` without `--yes` asks questions instead, and can install helper packages. Both forms replace an existing `gtm.config.js`.
 
 ## Commands
@@ -36,7 +38,7 @@ npx gtm-toolkit generate --all
 | `gtm-toolkit slop [paths]` | Names AI-writing patterns by file and line. `--fail-on-hard` exits 1. |
 | `gtm-toolkit fix [path]` | Makes the mechanical fixes (`--auto`), lists the rest in a worksheet (`--worksheet`), writes your answers in (`--apply`). |
 | `gtm-toolkit suggestions [path]` | Writes the plan `fix` works from: `fix-execution-plan.md` and `.json`. |
-| `gtm-toolkit generate` | Writes `robots.txt`, `sitemap.xml`, `llms.txt` and `seo/meta-tags.json`. Never overwrites a file that exists. |
+| `gtm-toolkit generate` | Writes `robots.txt`, `sitemap.xml`, `llms.txt` and `seo/meta-tags.json`. Leaves a file that exists alone unless you pass `--force`. |
 | `gtm-toolkit audit` | Summarises lint results across content (`--content`) and checks that robots.txt and sitemap.xml exist (`--technical`). |
 | `gtm-toolkit analyze` | Prints or saves a prompt for a local assistant (`--gaps`, `--competitor <url>`). `--keywords` needs Search Console credentials or an AI API key. |
 | `gtm-toolkit guide` | The whole workflow and every rule on one screen. `--agents` prints a block for AGENTS.md. |
@@ -144,6 +146,7 @@ funnel: {
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `lint` no longer reads fenced code blocks as prose.
 - `robots.customRules` is written into robots.txt.
+- `generate --force` writes the chosen files again, so `sitemap.xml` and `llms.txt` can follow new posts. Without it nothing is overwritten.
 - `generate` and `audit` read `content.contentPath` and `content.outputPath` for every file. robots.txt and sitemap.xml used to go to `public/` whatever the config said.
 
 ### What’s New in 0.6.0
@@ -233,7 +236,6 @@ The package also exports `generateRobots`, `generateSitemap`, `researchKeywords`
 
 Found while checking the documentation against the published package. They are listed here so nobody finds them the hard way.
 
-- `generate` writes a file once. To refresh `sitemap.xml` or `llms.txt` after adding posts, delete the file and run it again.
 - The sitemap and `llms.txt` read three folders under `content.contentPath`: `blog`, `service` and `project`.
 - The sitemap always lists `/`, `/about`, `/services`, `/blog` and `/contact`.
 - `init` replaces an existing `gtm.config.js` without asking, and `--framework` defaults to `nextjs` whatever the project is.

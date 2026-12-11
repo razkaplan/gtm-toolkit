@@ -614,6 +614,25 @@ export const PROMISES = [
     },
   },
   {
+    id: "generate-force-refreshes",
+    promise: "generate leaves a file that exists alone, and with --force writes the chosen files again so the sitemap and llms.txt follow new posts",
+    source: 'README: "Quick Start" and the generate row of "Commands"',
+    check: (h) => {
+      const dir = h.project()
+      h.run(dir, "generate", "--all")
+      fs.appendFileSync(path.join(dir, "public", "robots.txt"), "\n# edited by hand\n")
+      fs.writeFileSync(path.join(dir, "content", "blog", "2025-03-01-newer.md"), GOOD_POST.replace("date: 2024-12-25", "date: 2025-03-01"))
+      const plain = h.run(dir, "generate", "--all")
+      const untouched = !h.read(dir, "public", "sitemap.xml").includes("2025-03-01-newer") && h.read(dir, "public", "robots.txt").includes("# edited by hand")
+      const forced = h.run(dir, "generate", "--sitemap", "--llms", "--force")
+      return (
+        plain.status === 0 && untouched && /--force/.test(plain.all) && forced.status === 0 &&
+        h.read(dir, "public", "sitemap.xml").includes("2025-03-01-newer") && h.read(dir, "public", "llms.txt").includes("2025-03-01-newer") &&
+        h.read(dir, "public", "robots.txt").includes("# edited by hand")
+      )
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",

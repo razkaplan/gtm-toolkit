@@ -6,6 +6,10 @@
 - `lint` no longer reads fenced code blocks as prose. A `#` comment in a shell sample failed the H1 rule (SEO-010), and `example.com` in a code sample failed the placeholder rule (SEO-031).
 - `generate` writes `robots.txt` and `sitemap.xml` to `content.outputPath`, and the sitemap reads posts from `content.contentPath`. Both files always went to `public/` and the sitemap always read `content/`, while `llms.txt` already followed the config. `audit` reads the same two folders, so it no longer reports a missing robots.txt that sits in the configured folder.
 - `robots.customRules` reaches `robots.txt`. The config holds lines of text and the generator wanted rule objects, so the key did nothing. A line before any `User-agent:` line joins the group for every crawler; a `User-agent:` line starts a group, and replaces the generated group for that crawler, so no crawler is listed twice.
+- A failed Search Console fetch no longer writes a "No keyword data available" table to `reports/keywords.md`. That file then stopped every later run from writing a real report. Nothing is written when there is no data, the reason is printed on one line, and an empty report left by an earlier version no longer blocks the next run.
+
+### Added
+- `generate --force` writes the chosen files again when they exist: `robots.txt`, `sitemap.xml`, `llms.txt`, `seo/meta-tags.json` and `reports/keywords.md`. Without the flag nothing is overwritten, as before, and the message for a skipped file names the flag. `reports/competitors.md` and `reports/target-audience.md` are notes a person writes and are never written twice.
 
 ## [0.6.0] - 2026-12-10
 
