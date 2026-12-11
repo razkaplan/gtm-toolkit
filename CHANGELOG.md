@@ -4,6 +4,7 @@
 ### Fixed
 - `slop` no longer reads link text or words inside double quotation marks. Both are someone else's wording: a book title in a link ("The Work of Art in the Age of Mechanical Reproduction") and a word inside a direct quotation were reported as the writer's slop. Found by running 0.6.0 over 28 real posts.
 - `lint` no longer reads fenced code blocks as prose. A `#` comment in a shell sample failed the H1 rule (SEO-010), and `example.com` in a code sample failed the placeholder rule (SEO-031).
+- `generate` writes `robots.txt` and `sitemap.xml` to `content.outputPath`, and the sitemap reads posts from `content.contentPath`. Both files always went to `public/` and the sitemap always read `content/`, while `llms.txt` already followed the config. `audit` reads the same two folders, so it no longer reports a missing robots.txt that sits in the configured folder.
 
 ## [0.6.0] - 2026-12-10
 

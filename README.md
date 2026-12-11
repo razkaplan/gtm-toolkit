@@ -143,6 +143,7 @@ funnel: {
 
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `lint` no longer reads fenced code blocks as prose.
+- `generate` and `audit` read `content.contentPath` and `content.outputPath` for every file. robots.txt and sitemap.xml used to go to `public/` whatever the config said.
 
 ### What’s New in 0.6.0
 - **The quick start works as documented.** `lint`, `audit` and `suggestions` now read `gtm.config.js`, and a post with an unquoted `date:` no longer fails.
@@ -187,6 +188,7 @@ Keys you add when you want what they switch on:
 
 | Key | Effect |
 | --- | --- |
+| `content.contentPath`, `content.outputPath` | Where posts are read from, and where `generate` writes robots.txt, sitemap.xml and llms.txt. `audit` looks in the same two folders. |
 | `seo.keywords`, `seo.secondaryKeywords` | The keyword rules run only when these are set. |
 | `content.categories` | Posts must use one of these categories. Without it, any category passes. |
 | `funnel.ctaUrl`, `funnel.ctaText`, `funnel.ctaLine` | Rule GTM-001, its automatic fix, and the call to action in llms.txt. |
@@ -230,7 +232,7 @@ The package also exports `generateRobots`, `generateSitemap`, `researchKeywords`
 Found while checking the documentation against the published package. They are listed here so nobody finds them the hard way.
 
 - `generate` writes a file once. To refresh `sitemap.xml` or `llms.txt` after adding posts, delete the file and run it again.
-- `robots.txt` and `sitemap.xml` are always written to `public/`, and the sitemap always reads `content/blog`, `content/service` and `content/project`. `content.contentPath` and `content.outputPath` are honoured by `lint`, `fix` and `generate --llms`.
+- The sitemap and `llms.txt` read three folders under `content.contentPath`: `blog`, `service` and `project`.
 - The sitemap always lists `/`, `/about`, `/services`, `/blog` and `/contact`.
 - `robots.customRules` is not yet written into robots.txt.
 - `init` replaces an existing `gtm.config.js` without asking, and `--framework` defaults to `nextjs` whatever the project is.
