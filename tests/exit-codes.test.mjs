@@ -14,7 +14,7 @@ test("analyze --keywords exits 1 when it stops for missing credentials", () => {
   const dir = project()
   const r = run(dir, "analyze", "--keywords", "release checklist")
   assert.equal(r.status, 1, r.all)
-  assert.match(r.all, /analytics\.gsc or ai\.apiKey/)
+  assert.match(r.all, /analytics\.gsc/)
 })
 
 test("audit with no flag runs both audits", () => {

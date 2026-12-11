@@ -718,6 +718,17 @@ export const PROMISES = [
     },
   },
   {
+    id: "secrets-stay-out-of-config",
+    promise: "The Gemini API key is read from GEMINI_API_KEY, and the config init writes holds no key",
+    source: 'README: "Configuration", the note on secrets',
+    check: (h) => {
+      const dir = h.project(null)
+      h.run(dir, "init", "--yes", "--skip-install", "--site-url", "https://acme.test")
+      const r = h.run(dir, "analyze", "--keywords", "release checklist")
+      return !/apiKey/.test(h.read(dir, "gtm.config.js")) && r.status === 1 && /GEMINI_API_KEY/.test(r.all)
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",
