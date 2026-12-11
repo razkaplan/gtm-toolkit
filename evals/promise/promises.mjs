@@ -773,6 +773,20 @@ export const PROMISES = [
     },
   },
   {
+    id: "config-keys-are-read",
+    promise: "The config init writes holds only keys a command reads, and seo.twitterHandle, seo.facebookAppId and the analytics ids reach seo/meta-tags.json",
+    source: 'README: "Configuration"',
+    check: (h) => {
+      const fresh = h.project(null)
+      h.run(fresh, "init", "--yes", "--skip-install", "--site-url", "https://acme.test")
+      const written = h.read(fresh, "gtm.config.js")
+      const dir = h.project({ ...CONFIG, seo: { ...CONFIG.seo, twitterHandle: "@acmedocs", facebookAppId: "123" }, analytics: { ga4: { measurementId: "G-ABCDE12345", enabled: true } } })
+      h.run(dir, "generate", "--meta")
+      const meta = JSON.parse(h.read(dir, "seo", "meta-tags.json"))
+      return !/blogPath|optimizeForAI|structuredData|assistant/.test(written) && meta.twitter.site === "@acmedocs" && meta.facebook.appId === "123" && meta.analytics.ga4.measurementId === "G-ABCDE12345"
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",

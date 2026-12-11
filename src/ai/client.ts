@@ -1,12 +1,16 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { DEFAULT_AI_MODEL } from '../utils/ai-key';
 
 export class AIClient {
     private genAI: GoogleGenerativeAI;
     private model: any;
+    // The model in use: ai.model from gtm.config.js, or the default.
+    readonly modelName: string;
 
-    constructor(apiKey: string) {
+    constructor(apiKey: string, modelName: string = DEFAULT_AI_MODEL) {
         this.genAI = new GoogleGenerativeAI(apiKey);
-        this.model = this.genAI.getGenerativeModel({ model: 'gemini-pro' });
+        this.modelName = modelName;
+        this.model = this.genAI.getGenerativeModel({ model: modelName });
     }
 
     async generateKeywords(topic: string, audience: string): Promise<any[]> {

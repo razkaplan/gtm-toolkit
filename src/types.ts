@@ -24,10 +24,12 @@ export interface GTMConfig {
     defaultDescription: string;
     keywords?: string[]; // Primary keywords for SEO validation
     secondaryKeywords?: string[]; // Secondary keywords
+    // Written into seo/meta-tags.json by `generate --meta`.
     twitterHandle?: string;
     facebookAppId?: string;
   };
   content: {
+    // Not read by any command. Kept so configs written before 0.6.1 still type-check.
     blogPath?: string;
     contentPath?: string;
     outputPath?: string;
@@ -45,9 +47,11 @@ export interface GTMConfig {
     pages?: string[];
   };
   geo: {
+    // Switches on the AI overview keyword report in `generate`.
     enabled: boolean;
-    optimizeForAI: boolean;
-    structuredData: boolean;
+    // Not read by any command. Kept so configs written before 0.6.1 still type-check.
+    optimizeForAI?: boolean;
+    structuredData?: boolean;
   };
   // House rules for prose. emDashes: 'none' makes every em dash a hard slop
   // finding; 'sparing' (default) leaves one or two in a long piece for review.
@@ -62,8 +66,11 @@ export interface GTMConfig {
     ctaLine?: string;
   };
   ai?: {
+    // Prefer the GEMINI_API_KEY environment variable: this file is committed.
     apiKey?: string;
+    // The Gemini model `analyze --keywords` asks. Default: gemini-flash-latest.
     model?: string;
+    // Not read by any command. Kept so configs written before 0.6.1 still type-check.
     assistant?: 'local-ai' | 'gemini';
   };
 }

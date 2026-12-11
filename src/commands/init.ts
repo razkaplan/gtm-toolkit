@@ -73,7 +73,6 @@ export function configFromAnswers(answers: {
     },
     content: {
       contentPath: answers.contentPath,
-      blogPath: `${answers.contentPath}/blog`,
       outputPath: answers.folders.publicDir
     },
     robots: {
@@ -82,13 +81,7 @@ export function configFromAnswers(answers: {
       sitemapUrl: `${answers.siteUrl}/sitemap.xml`
     },
     geo: {
-      enabled: answers.enableGEO,
-      optimizeForAI: answers.enableGEO,
-      structuredData: true
-    },
-    ai: {
-      model: 'gemini-pro',
-      assistant: 'gemini'
+      enabled: answers.enableGEO
     }
   };
 
@@ -510,7 +503,6 @@ async function initWithoutPrompts(
     },
     content: {
       contentPath,
-      blogPath: `${contentPath}/blog`,
       outputPath: folders.publicDir
     },
     robots: {
@@ -519,9 +511,7 @@ async function initWithoutPrompts(
       sitemapUrl: `${siteUrl}/sitemap.xml`
     },
     geo: {
-      enabled: true,
-      optimizeForAI: true,
-      structuredData: true
+      enabled: true
     }
   };
 

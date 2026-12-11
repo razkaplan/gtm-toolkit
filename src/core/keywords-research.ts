@@ -38,6 +38,8 @@ export interface KeywordResearchConfig {
   };
   siteUrl: string;
   aiAssistantKey?: string;
+  // The Gemini model to ask; the client's default when not set.
+  aiModel?: string;
   serpApiKey?: string;
 }
 
@@ -132,7 +134,7 @@ export class KeywordsResearchTool {
       : topic;
 
     try {
-      const client = new AIClient(this.config.aiAssistantKey);
+      const client = new AIClient(this.config.aiAssistantKey, this.config.aiModel);
       return await client.generateKeywords(contextualTopic, targetAudience);
     } catch (error) {
       console.error('Failed to research keywords with AI:', error);
@@ -218,7 +220,7 @@ export class KeywordsResearchTool {
     if (!this.config.aiAssistantKey) return [];
 
     // Use AI to estimate keywords for the domain (since we can't scrape/crawl deep in this lightweight tool)
-    const client = new AIClient(this.config.aiAssistantKey);
+    const client = new AIClient(this.config.aiAssistantKey, this.config.aiModel);
     return await client.generateKeywords(`competitor analysis for ${url}`, "market research");
   }
 
