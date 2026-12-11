@@ -15,6 +15,11 @@ interface AuditOptions {
 export async function auditCommand(options: AuditOptions = {}) {
   console.log(chalk.cyan('🕵️ GTM Toolkit Auditor'));
 
+  // The same folders `lint` and `generate` use.
+  const config = loadConfig();
+  const contentPath = config?.content?.contentPath || 'content';
+  const outputPath = config?.content?.outputPath || 'public';
+
   try {
     // Content SEO audit
     if (options.content || options.all) {
@@ -24,7 +29,6 @@ export async function auditCommand(options: AuditOptions = {}) {
       let totalIssues = 0;
       let totalScore = 0;
 
-      const contentPath = 'content';
       if (existsSync(contentPath)) {
         const auditResults = await auditContentDirectory(contentPath);
         totalFiles = auditResults.fileCount;
@@ -42,12 +46,12 @@ export async function auditCommand(options: AuditOptions = {}) {
       const technicalIssues: string[] = [];
       
       // Check for robots.txt
-      if (!existsSync('public/robots.txt')) {
+      if (!existsSync(join(outputPath, 'robots.txt'))) {
         technicalIssues.push('Missing robots.txt file');
       }
       
       // Check for sitemap.xml
-      if (!existsSync('public/sitemap.xml')) {
+      if (!existsSync(join(outputPath, 'sitemap.xml'))) {
         technicalIssues.push('Missing sitemap.xml file');
       }
       

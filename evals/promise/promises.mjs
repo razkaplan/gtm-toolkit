@@ -585,6 +585,23 @@ export const PROMISES = [
     },
   },
   {
+    id: "generate-follows-config-paths",
+    promise: "generate reads posts from content.contentPath and writes robots.txt, sitemap.xml and llms.txt to content.outputPath, and audit looks in the same folders",
+    source: 'README: "Configuration", the content.contentPath and content.outputPath row',
+    check: (h) => {
+      const dir = h.project({ ...CONFIG, content: { contentPath: "posts", outputPath: "static" } }, {})
+      fs.mkdirSync(path.join(dir, "posts", "blog"), { recursive: true })
+      fs.writeFileSync(path.join(dir, "posts", "blog", FILE), GOOD_POST)
+      const r = h.run(dir, "generate", "--all")
+      const written = ["robots.txt", "sitemap.xml", "llms.txt"].every((f) => fs.existsSync(path.join(dir, "static", f)))
+      return (
+        r.status === 0 && written && !fs.existsSync(path.join(dir, "public")) &&
+        h.read(dir, "static", "sitemap.xml").includes("/blog/2024-12-25-release-checklist</loc>") &&
+        /No issues found/.test(h.run(dir, "audit", "--technical").all)
+      )
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",

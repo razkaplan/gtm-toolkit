@@ -56,6 +56,11 @@ export async function generateCommand(options: GenerateCommandOptions = {}) {
     return;
   }
 
+  // Where the project keeps its posts and its served files. One answer for
+  // every file this command writes.
+  const outputDir = config.content?.outputPath || 'public';
+  const contentDir = config.content?.contentPath || 'content';
+
   console.log(chalk.gray('\n🧪 Running audit before generation...'));
   try {
     await auditCommand({ all: true });
@@ -70,16 +75,14 @@ export async function generateCommand(options: GenerateCommandOptions = {}) {
     if (options.robots || options.all) {
       const spinner = ora('Generating robots.txt...').start();
       try {
-        if (!existsSync('public')) {
-          mkdirSync('public', { recursive: true });
-        }
-        const robotsPath = path.resolve('public', 'robots.txt');
+        const robotsPath = path.resolve(outputDir, 'robots.txt');
         if (existsSync(robotsPath)) {
           spinner.info(`robots.txt already exists at ${robotsPath}. Skipping to avoid overriding.`);
         } else {
+          mkdirSync(outputDir, { recursive: true });
           const robotsGenerator = new RobotsGenerator(config);
           robotsGenerator.generate({
-            outputPath: 'public',
+            outputPath: outputDir,
             includeAnalytics: true
           });
           spinner.succeed('robots.txt generated');
@@ -94,17 +97,15 @@ export async function generateCommand(options: GenerateCommandOptions = {}) {
     if (options.sitemap || options.all) {
       const spinner = ora('Generating sitemap.xml...').start();
       try {
-        if (!existsSync('public')) {
-          mkdirSync('public', { recursive: true });
-        }
-        const sitemapPath = path.resolve('public', 'sitemap.xml');
+        const sitemapPath = path.resolve(outputDir, 'sitemap.xml');
         if (existsSync(sitemapPath)) {
           spinner.info(`sitemap.xml already exists at ${sitemapPath}. Skipping to avoid overriding.`);
         } else {
+          mkdirSync(outputDir, { recursive: true });
           const sitemapGenerator = new SitemapGenerator(config);
           await sitemapGenerator.generate({
-            contentPath: 'content',
-            outputPath: 'public',
+            contentPath: contentDir,
+            outputPath: outputDir,
             staticPages: ['/', '/about', '/contact', '/blog', '/services']
           });
           spinner.succeed('sitemap.xml generated');
@@ -119,13 +120,12 @@ export async function generateCommand(options: GenerateCommandOptions = {}) {
     if (options.llms || options.all) {
       const spinner = ora('Generating llms.txt...').start();
       try {
-        const outputDir = config.content?.outputPath || 'public';
         const llmsPath = path.resolve(outputDir, 'llms.txt');
         if (existsSync(llmsPath)) {
           spinner.info(`llms.txt already exists at ${llmsPath}. Skipping to avoid overriding.`);
         } else {
           mkdirSync(outputDir, { recursive: true });
-          writeFileSync(llmsPath, buildLlmsTxt(config, config.content?.contentPath || 'content'), 'utf8');
+          writeFileSync(llmsPath, buildLlmsTxt(config, contentDir), 'utf8');
           spinner.succeed(`llms.txt written to ${path.join(outputDir, 'llms.txt')}`);
         }
       } catch (error) {
