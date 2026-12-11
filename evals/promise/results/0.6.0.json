@@ -1,8 +1,8 @@
 {
   "label": "0.6.0",
   "version": "0.6.0",
-  "kept": 37,
-  "total": 37,
+  "kept": 39,
+  "total": 39,
   "score": 100,
   "results": [
     {
@@ -213,6 +213,18 @@
       "id": "guide-for-agents",
       "promise": "guide --agents prints a short block for a project's agent instructions (AGENTS.md, CLAUDE.md): the check, the worksheet loop, and where the rules are",
       "source": "README: \"Working with a coding agent\"",
+      "pass": true
+    },
+    {
+      "id": "slop-finds-patterns",
+      "promise": "gtm-toolkit slop names each AI-writing pattern it finds, with the file, the line and a fix, and --fail-on-hard exits 1",
+      "source": "README: \"Catch AI slop before it ships\"",
+      "pass": true
+    },
+    {
+      "id": "slop-leaves-good-writing",
+      "promise": "slop reports nothing hard in plain writing, and does not read code blocks, inline code or quoted text",
+      "source": "README: \"Catch AI slop before it ships\"",
       "pass": true
     },
     {

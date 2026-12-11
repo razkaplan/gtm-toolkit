@@ -1,4 +1,4 @@
-# GTM Toolkit 🚀
+# GTM Toolkit
 
 **The first developer-native marketing automation platform** created by Raz Kaplan, bridging code and campaigns with optional AI integrations for intelligent content optimization.
 
@@ -13,7 +13,7 @@
 
 > Transform your marketing workflow with Git-based campaigns, optional AI-powered content optimization, and automated SEO compliance.
 
-## 🌟 Why GTM Toolkit?
+## Why GTM Toolkit?
 
 ### Working with a coding agent
 
@@ -35,6 +35,28 @@ gtm-toolkit guide --agents >> AGENTS.md
 Some problems need words: a title that is too short needs a better title. The worksheet lists each of those with the text as it is now and an empty `replacement`. You or your agent write the words, and the toolkit finds the place, makes the edit and checks the answer against the same rule. An answer that still breaks its rule is not written; it stays in the worksheet with the reason.
 
 `evals/` holds two evals. One checks every promise in this README against the CLI. The other gives the same content job to an agent with the toolkit, with a marketing skill, and with neither. On a 30-post blog the agent with the toolkit fixed everything for $0.109 a session, against $0.172 with the skill and $0.145 with neither; on 120 posts, $0.148 against $0.286 and $0.255. The method, every run and the limits are in [evals/README.md](evals/README.md).
+
+### Catch AI slop before it ships
+
+`gtm-toolkit slop` names the patterns that make writing read as machine-made, with the file, the line and a fix. It does not guess who wrote the text: a named pattern on a numbered line is something you can check.
+
+```bash
+gtm-toolkit slop content --format compact
+```
+
+```
+content/blog/2025-01-10-launch-notes.md:8: binary contrast (hard): "this is not a checklist, it's" -> state the second half directly and drop the negation
+content/blog/2025-01-10-launch-notes.md:10: banned word (hard): "leverage" -> cut or replace "leverage"
+content/blog/2025-01-10-launch-notes.md:14: assistant residue (hard): "I hope this helps" -> delete it: it was written to whoever asked for the draft, not to the reader
+1 file, 1 with findings, 9 hard, 1 review
+```
+
+- **hard** findings need no judgment: binary contrasts, puffery, text written to whoever asked for the draft, unfilled placeholders, links that still carry a chatbot's tracking tag. `--fail-on-hard` exits 1 on them, for CI.
+- **review** findings depend on the sentence, and you may keep them.
+- Code, inline code and quoted text are not read.
+- `--em-dashes none` (or `writing: { emDashes: "none" }` in the config) makes every em dash a hard finding.
+
+The word lists and most patterns are adapted from Peter Yang's [no-ai-slop](https://github.com/petergyang/no-ai-slop) skill (MIT). See `THIRD_PARTY_NOTICES.md`.
 
 ### Funnel: every post leads somewhere
 
@@ -62,6 +84,7 @@ funnel: {
 - **`fix` applies fixes.** Three are automatic: date format, read time, and an H1 in the body. The rest are listed as manual work.
 - **`init --yes`** sets a project up with no prompts, for CI and coding agents.
 - **`generate --meta`** writes `seo/meta-tags.json`.
+- **A slop check.** `gtm-toolkit slop` names AI-writing patterns by line.
 - **Funnel checks.** A call-to-action rule with an automatic fix, and `generate --llms`.
 - **Built for agents too.** `guide`, `lint --format compact`, and a `fix` that can be run twice.
 - See [CHANGELOG.md](CHANGELOG.md) for the full list.
@@ -82,7 +105,7 @@ Marketing teams and developers have been working in silos for too long. GTM Tool
 - **Developer-First**: CLI tools, Git hooks, and CI/CD integration
 - **Framework Agnostic**: Works with Next.js, Nuxt, Astro, or any custom setup
 
-## 🚀 Quick Start
+## Quick Start
 
 ```bash
 # Install globally
@@ -101,39 +124,39 @@ gtm-toolkit generate --all
 gtm-toolkit lint content/blog
 ```
 
-## ✨ Core Features
+## Core Features
 
-### 🧠 AI-Powered Content Optimization
+### AI-Powered Content Optimization
 - **AI-ready integration layer** for intelligent content analysis and optimization
 - **Competitor analysis** with automated benchmarking
 - **Content gap identification** and strategy generation
 - **Keyword research** with search intent classification
 
-### 🔍 Advanced SEO Engine
+### Advanced SEO Engine
 - **16 SEO rules** covering frontmatter, structure, links, images and readability
 - **Real-time content scoring** with actionable suggestions
 - **Automated frontmatter validation** (title, meta, keywords, readability)
 - **Schema markup generation** for rich search results
 
-### 📊 Google Search Console Integration
+### Google Search Console Integration
 - **Performance tracking** with trend analysis
 - **Keyword ranking monitoring** and opportunity identification
 - **Indexing status monitoring** with automated alerts
 - **SEO insights generation** with data-driven recommendations
 - **AI Overview keyword export** highlighting AEO/GEO search terms so you can tailor content for generative engines
 
-### 🤖 Intelligent File Generation
+### Intelligent File Generation
 - **Smart robots.txt** with AI bot controls (GPT, Claude, Gemini, Bing)
 - **Dynamic XML sitemaps** with priority scoring and image support
 - **Framework-specific optimization** for Next.js, Nuxt, Astro
 
-### 🔧 Developer Experience
+### Developer Experience
 - **Git hooks** for automated content validation
 - **CLI tools** with interactive prompts
 - **CI/CD integration** via GitHub Actions
 - **TypeScript support** with full type safety
 
-## 📖 Usage Examples
+## Usage Examples
 
 ### SEO Content Linting
 ```bash
@@ -180,7 +203,7 @@ const client = new GoogleSearchConsoleClient(credentials, 'https://yoursite.com'
 const report = await client.generateSEOInsights({ days: 30 });
 ```
 
-## 🧰 CLI Overview
+## CLI Overview
 
 | Command | What it does |
 | --- | --- |
@@ -192,7 +215,7 @@ const report = await client.generateSEOInsights({ days: 30 });
 | `gtm-toolkit fix` | Applies auto-fixable issues from a plan, optionally reviewing each change interactively (includes local-AI prompts). |
 | `gtm-toolkit audit` | Checks content files plus technical assets like `robots.txt` and `sitemap.xml`. |
 
-## 📦 Programmatic API Highlights
+## Programmatic API Highlights
 
 ```ts
 import {
@@ -213,7 +236,7 @@ const sitemapXml = await generateSitemap(config, { contentPath: 'content', outpu
 const keywordIdeas = await researchKeywords('gtm as code', 'developers');
 ```
 
-## 🛠 Configuration
+## Configuration
 
 Create a `gtm.config.js` in your project root:
 
@@ -249,7 +272,7 @@ module.exports = {
 }
 ```
 
-## 📋 Environment Setup
+## Environment Setup
 
 ```bash
 # Required for AI-powered features via Google Gemini
@@ -262,7 +285,7 @@ AI_ASSISTANT_KEY=optional_local_assistant_token
 GOOGLE_SEARCH_CONSOLE_CREDENTIALS=path/to/credentials.json
 ```
 
-## 🎯 SEO Guard Rails
+## SEO Guard Rails
 
 GTM Toolkit implements proven SEO rules including:
 
@@ -286,7 +309,7 @@ GTM Toolkit implements proven SEO rules including:
 - ✅ **Valid Markdown**: No broken syntax
 - ✅ **Keyword density**: Sensible density (<2.5%)
 
-## 🏗 Framework Integration
+## Framework Integration
 
 ### Next.js
 ```bash
@@ -312,7 +335,7 @@ gtm-toolkit init --framework custom
 # Generates: Generic SEO files and validation rules
 ```
 
-## 🔄 CI/CD Integration
+## CI/CD Integration
 
 ### GitHub Actions
 ```yaml
@@ -348,18 +371,18 @@ gtm-toolkit hooks install
 # Prevents bad content from entering your repo
 ```
 
-## 📈 Performance Tracking
+## Performance Tracking
 
 GTM Toolkit provides comprehensive SEO and content performance monitoring through Google Search Console integration.
 
-## 🌍 Integrations
+## Integrations
 
 ### Built-in Integrations
 - ✅ **AI-Ready Integrations** - Intelligent content analysis and optimization
 - ✅ **Google Search Console** - Performance tracking, keyword research, and indexing status
 - ✅ **GitHub Actions** - CI/CD workflow integration
 
-## 🧪 Testing & Validation
+## Testing & Validation
 
 ```bash
 # Run comprehensive test suite
@@ -374,7 +397,7 @@ gtm-toolkit test sitemap public/sitemap.xml
 gtm-toolkit benchmark --compare-competitors
 ```
 
-## 📚 Documentation
+## Documentation
 
 - **[Getting Started Guide](https://gtmascode.dev/docs/getting-started)**
 - **[API Reference](https://gtmascode.dev/docs/api)**
@@ -382,11 +405,11 @@ gtm-toolkit benchmark --compare-competitors
 - **[Best Practices](https://gtmascode.dev/docs/guides)**
 - **[CLI Reference](https://gtmascode.dev/docs/api/commands)**
 
-## 🤝 Contributing
+## Contributing
 
 We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
 
-## 📣 Attribution Requirement
+## Attribution Requirement
 
 This project is released under the MIT License with attribution. If you use GTM Toolkit in any public project, distribution, or documentation, please include a credit linking back to [Raz Kaplan](https://www.gtmascode.dev/) or [Raz Kaplan on LinkedIn](https://www.linkedin.com/in/razkaplan/).
 
@@ -405,9 +428,9 @@ npm run test:integration # Integration tests
 npm run test:e2e        # End-to-end tests
 ```
 
-## 📊 Roadmap
+## Roadmap
 
-### v0.1.0 - Current Release ✅
+### v0.1.0 - Current Release
 - ✅ AI-ready integration layer for content optimization
 - ✅ 16 SEO rules with automated linting
 - ✅ Google Search Console integration
@@ -415,7 +438,7 @@ npm run test:e2e        # End-to-end tests
 - ✅ CLI tools with interactive prompts
 - ✅ TypeScript support and type safety
 
-### v0.5.3 - AI & Config Update 🚀
+### v0.5.3 - AI & Config Update
 - ✅ **Google Gemini Integration**: Replaced mock data with real AI calls
 - ✅ **Dynamic Configuration**: Removed hardcoded keywords
 - ✅ **Flexible Analysis**: Run keyword research with just an AI key (GSC optional)
@@ -423,7 +446,7 @@ npm run test:e2e        # End-to-end tests
 ### Future Enhancements
 GTM Toolkit is actively developed with community input. Future enhancements will be driven by user feedback and real-world usage patterns.
 
-## 💡 Use Cases
+## Use Cases
 
 ### Developer Marketing Teams
 - Automate content validation in CI/CD pipelines
@@ -435,7 +458,7 @@ GTM Toolkit is actively developed with community input. Future enhancements will
 - Ensure consistent SEO compliance across all content
 - Automate competitor analysis and content gap identification
 - Generate data-driven content strategies
-- Streamline content review and approval processes
+- Review and approve content in pull requests
 
 ### Growth Teams
 - Connect marketing campaigns to code deployments
@@ -443,7 +466,7 @@ GTM Toolkit is actively developed with community input. Future enhancements will
 - Generate changelog-driven marketing content
 - Optimize conversion funnels with A/B testing
 
-## 🏆 Success Stories
+## Success Stories
 
 > \"GTM Toolkit reduced our content creation time by 60% while improving our average SEO score by 40%. The AI-ready integration layer is game-changing for content optimization.\"
 > — **Leading Developer Tools Company**
@@ -451,11 +474,11 @@ GTM Toolkit is actively developed with community input. Future enhancements will
 > \"Finally, a marketing tool that speaks developer language. Our entire go-to-market process is now in Git with automated quality gates.\"
 > — **Y Combinator Startup**
 
-## 📄 License
+## License
 
 MIT License - see [LICENSE](LICENSE) file for details.
 
-## 🙋 Support
+## Support
 
 - **Documentation**: [gtmascode.dev/docs](https://gtmascode.dev/docs)
 - **GitHub Issues**: [Report bugs or request features](https://github.com/razkaplan/gtm-toolkit/issues)

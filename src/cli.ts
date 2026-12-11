@@ -20,6 +20,7 @@ import { auditCommand } from './commands/audit';
 import { createSuggestionsCommand } from './commands/suggestions';
 import { createFixCommand } from './commands/fix';
 import { createLintCommand } from './commands/lint';
+import { createSlopCommand } from './commands/slop';
 import { buildAgentBlock, buildGuide } from './core/guide';
 
 const program = new Command();
@@ -102,6 +103,7 @@ program
 program.addHelpText('after', '\nNew here, or a coding agent? Run `gtm-toolkit guide` for the whole workflow on one screen.');
 
 program.addCommand(createLintCommand());
+program.addCommand(createSlopCommand());
 program.addCommand(createSuggestionsCommand());
 program.addCommand(createFixCommand());
 
