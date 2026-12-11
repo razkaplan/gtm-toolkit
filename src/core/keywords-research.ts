@@ -66,7 +66,6 @@ export class KeywordsResearchTool {
       const client = await auth.getClient();
       const searchConsole = google.searchconsole({ version: 'v1', auth: client as any });
       this.searchConsole = searchConsole.searchanalytics;
-      console.log('Google Search Console initialized successfully');
     } catch (error) {
       console.error('Failed to initialize Google Search Console:', error);
     }

@@ -46,6 +46,8 @@ const wantsPlainOutput =
   argv[0] === 'guide' ||
   argv[0] === 'eval' ||
   argv[0] === 'skills' ||
+  // analyze prints JSON once it is given something to analyze.
+  (argv[0] === 'analyze' && argv.some(arg => /^(-c|-g|-k|--competitor|--gaps|--keywords)(=|$)/.test(arg))) ||
   // The worksheet is read and written by scripts and agents.
   argv.some(arg => arg === '--apply' || arg.startsWith('--apply=') || arg === '--worksheet' || arg.startsWith('--worksheet=')) ||
   argv.some((arg, i) => machineFormats.some(f => arg === `--format=${f}`) || (machineFormats.includes(arg) && ['--format', '-f'].includes(argv[i - 1])));

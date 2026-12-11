@@ -42,7 +42,7 @@ npx gtm-toolkit generate --all
 | `gtm-toolkit suggestions [path]` | Writes the plan `fix` works from: `fix-execution-plan.md` and `.json`. |
 | `gtm-toolkit generate` | Writes `robots.txt`, `sitemap.xml`, `llms.txt` and `seo/meta-tags.json`. Leaves a file that exists alone unless you pass `--force`. |
 | `gtm-toolkit audit` | Summarises lint results across content (`--content`) and checks that robots.txt and sitemap.xml exist (`--technical`). With no flag it does both. |
-| `gtm-toolkit analyze` | Prints or saves a prompt for a local assistant (`--gaps`, `--competitor <url>`). `--keywords` needs Search Console credentials or an AI API key. |
+| `gtm-toolkit analyze` | Prepares a prompt for a local assistant (`--gaps`, `--competitor <url>`). `--keywords` needs Search Console credentials or an AI API key. Prints JSON and nothing else on stdout, so it can be piped; `--output <file>` saves it. |
 | `gtm-toolkit guide` | The whole workflow and every rule on one screen. `--agents` prints a block for AGENTS.md. |
 | `gtm-toolkit eval` | Checks this install against the promises in this README. |
 | `gtm-toolkit skills` | Lists and installs the bundled agent skills. |
@@ -148,6 +148,7 @@ funnel: {
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `lint` no longer reads fenced code blocks as prose.
 - `robots.customRules` is written into robots.txt.
+- `analyze` prints only JSON on stdout, and `--output` works with `--gaps` and `--keywords` as well as `--competitor`.
 - Exit codes: `analyze --keywords` without credentials, a `generate` that cannot write, and a word where a flag was meant all exit 1. `audit` with no flag runs both audits.
 - `init` uses the framework it detects. `--framework` used to default to `nextjs` and win.
 - `init` no longer replaces a `gtm.config.js` that exists unless you pass `--force` or answer yes to its question.
