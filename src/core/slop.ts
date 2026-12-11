@@ -130,13 +130,18 @@ const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\
 
 const wordPattern = (phrase: string): RegExp => new RegExp(`(?<![\\w-])${escapeRegExp(phrase)}(?![\\w-])`, 'gi');
 
-// The line as a reader sees it: no code, no link addresses, straight quotes.
+// The writer's own words on the line: no code, no link addresses, and nothing
+// that is someone else's wording. Link text is usually the title of the thing
+// linked to, and words inside double quotation marks are a quotation. A
+// banned word in either was not the writer's choice.
+const blank = (match: string): string => ' '.repeat(match.length);
 const visible = (line: string): string =>
   line
-    .replace(/`[^`\n]*`/g, match => ' '.repeat(match.length))
-    .replace(/\]\([^)\n]*\)/g, match => `]${' '.repeat(match.length - 1)}`)
+    .replace(/`[^`\n]*`/g, blank)
+    .replace(/\[[^\]\n]*\]\([^)\n]*\)/g, blank)
     .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"');
+    .replace(/[“”]/g, '"')
+    .replace(/"[^"\n]{1,300}"/g, blank);
 
 // Frontmatter lines whose words a reader sees.
 const READ_KEYS = /^(title|summary|description|excerpt)\s*:/i;
@@ -168,7 +173,9 @@ export function findSlop(text: string, options: SlopOptions = {}): SlopFinding[]
     // Code is not prose, and a quotation is someone else's writing.
     if (inCode || /^\s*>/.test(original)) return;
 
-    const line = visible(inFrontmatter ? original.replace(READ_KEYS, match => ' '.repeat(match.length)) : original);
+    // A frontmatter value is the writer's text even when YAML wraps it in quotes.
+    const value = inFrontmatter ? original.replace(READ_KEYS, blank).replace(/^(\s*)(["'])(.*)\2(\s*)$/, '$1 $3 $4') : original;
+    const line = visible(value);
     words += line.split(/\s+/).filter(Boolean).length;
 
     for (const word of BANNED_WORDS) {
