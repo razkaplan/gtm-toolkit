@@ -64,7 +64,8 @@ Analysis type: ${options.analysisType || 'general SEO/readability audit'}
   };
 }
 
-export function createCompetitorInstruction(url: string): LocalAIInstruction {
+// siteName: the site the comparison is made for. Without it the prompt says "our".
+export function createCompetitorInstruction(url: string, siteName?: string): LocalAIInstruction {
   const header = buildHeader(
     'Competitor Benchmark Prompt',
     'Compare the competitor page against your positioning and highlight differentiation opportunities.'
@@ -75,7 +76,7 @@ export function createCompetitorInstruction(url: string): LocalAIInstruction {
 - Content depth & structure
 - Calls-to-action and funnel depth
 - Keyword focus and search intent
-- Opportunities for GTM Toolkit content to outperform
+- Opportunities for ${siteName?.trim() ? `${siteName.trim()} content` : 'our content'} to outperform
 `;
 
   return {
@@ -89,15 +90,27 @@ export function createCompetitorInstruction(url: string): LocalAIInstruction {
   };
 }
 
-export function createGapAnalysisInstruction(currentTopics: string[], competitorInsights: CompetitorAnalysis[]): LocalAIInstruction {
+// competitorUrls: the competitors to compare against, when all that is known
+// about them is their address (the list in reports/competitors.md).
+export function createGapAnalysisInstruction(
+  currentTopics: string[],
+  competitorInsights: CompetitorAnalysis[],
+  competitorUrls: string[] = []
+): LocalAIInstruction {
   const header = buildHeader(
     'Content Gap Analysis Prompt',
     'Identify topics, formats, and keywords missing from our content compared with competitors.'
   );
 
+  const competitorLines = [
+    ...competitorInsights.map(entry => `- ${entry.url}: ${entry.contentTopics.join(', ')}`),
+    ...competitorUrls.map(url => `- ${url}`)
+  ];
+
   const prompt = `We currently cover: ${currentTopics.join(', ') || 'no topics recorded'}.
-Competitor notes:
-${competitorInsights.map(entry => `- ${entry.url}: ${entry.contentTopics.join(', ')}`).join('\n') || '- None provided'}
+${competitorLines.length > 0
+    ? `Competitors to compare against:\n${competitorLines.join('\n')}`
+    : 'Competitors: none listed. Add their URLs to reports/competitors.md and run this again, or name them here.'}
 
 Generate:
 1. Top content gaps with estimated impact

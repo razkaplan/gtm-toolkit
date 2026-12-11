@@ -7,7 +7,7 @@ import {
   createKeywordResearchInstruction
 } from '../ai/claude-integration';
 import { KeywordsResearchTool } from '../core/keywords-research';
-import { writeFileSync, readFileSync } from 'fs';
+import { writeFileSync, readFileSync, existsSync } from 'fs';
 import path from 'path';
 import { loadConfig } from '../utils/config';
 import { loadContentFiles } from '../utils/content-loader';
@@ -38,7 +38,8 @@ export async function analyzeCommand(options: AnalyzeCommandOptions = {}) {
     // Competitor analysis
     if (options.competitor) {
       const spinner = ora(`Preparing local-AI prompt for ${options.competitor}...`).start();
-      results.competitor = createCompetitorInstruction(options.competitor);
+      const competitorConfig = await loadConfig();
+      results.competitor = createCompetitorInstruction(options.competitor, competitorConfig.seo?.siteName);
       spinner.succeed('Competitor benchmarking instructions ready');
     }
 
@@ -57,7 +58,7 @@ export async function analyzeCommand(options: AnalyzeCommandOptions = {}) {
       } catch {
         currentTopics = [];
       }
-      results.gaps = createGapAnalysisInstruction(currentTopics, []);
+      results.gaps = createGapAnalysisInstruction(currentTopics, [], listedCompetitors());
       spinner.succeed('Gap analysis instructions ready');
     }
 
@@ -87,10 +88,22 @@ export async function analyzeCommand(options: AnalyzeCommandOptions = {}) {
   }
 }
 
+// The competitor URLs in reports/competitors.md, the list `generate` creates
+// for the project to fill in. The three addresses in the untouched template
+// are placeholders, not competitors.
+export function listedCompetitors(file: string = path.join('reports', 'competitors.md')): string[] {
+  if (!existsSync(file)) {
+    return [];
+  }
+  const urls = readFileSync(file, 'utf8').match(/https?:\/\/[^\s)>\]"']+/g) ?? [];
+  const placeholder = /^https?:\/\/(www\.)?competitor-(one|two|three)\.com\/?$/;
+  return [...new Set(urls.map(url => url.replace(/[.,;]+$/, '')))].filter(url => !placeholder.test(url));
+}
+
 function printEntryPoints(): void {
   const entryPoints = [
     { flag: '--competitor <url>', description: 'A prompt that benchmarks a competitor page against yours.' },
-    { flag: '--gaps', description: 'A prompt that looks for gaps, built from the titles of your own posts.' },
+    { flag: '--gaps', description: 'A prompt that looks for gaps, built from the titles of your posts and the competitors in reports/competitors.md.' },
     { flag: '--keywords <topic>', description: 'Search Console queries and keyword ideas. Needs analytics.gsc in gtm.config.js, or GEMINI_API_KEY in the environment.' }
   ];
 
