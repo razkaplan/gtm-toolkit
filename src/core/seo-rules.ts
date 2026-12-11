@@ -6,6 +6,10 @@ import matter from 'gray-matter';
 import { SEOLintRule, SEOLintResult, SEOLintRuleResult, SEOLintReport, SEOLintSummary } from '../types';
 export type { SEOLintResult, SEOLintRule } from '../types';
 
+// The post without its fenced code blocks. A shell comment in a sample is not
+// a heading, and example.com in a curl command is not a placeholder.
+const withoutCode = (content: string): string => content.replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, '');
+
 const ignore = (..._args: unknown[]): void => {
   void _args;
 };
@@ -271,7 +275,7 @@ export const SEO_RULES: SEOLintRule[] = [
     description: 'Exactly one H1 from frontmatter title, no # H1 in body',
     severity: 'error',
     check: (content: string, frontmatter: any): SEOLintRuleResult => {
-      const h1Matches = content.match(/^# /gm);
+      const h1Matches = withoutCode(content).match(/^# /gm);
       if (h1Matches && h1Matches.length > 0) {
         return {
           passed: false,
@@ -444,6 +448,7 @@ export const SEO_RULES: SEOLintRule[] = [
     severity: 'error',
     check: (content: string, frontmatter: any): SEOLintRuleResult => {
       ignore(frontmatter);
+      const prose = withoutCode(content);
       const placeholders = [
         /\[([^\]]+)\]\(#\)/g, // [text](#)
         /\[([^\]]+)\]\(\/todo\)/gi, // [text](/todo)
@@ -456,7 +461,7 @@ export const SEO_RULES: SEOLintRule[] = [
 
       const found = [];
       for (const pattern of placeholders) {
-        const matches = content.match(pattern);
+        const matches = prose.match(pattern);
         if (matches) {
           found.push(...matches);
         }
