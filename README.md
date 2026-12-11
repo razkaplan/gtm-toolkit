@@ -143,27 +143,34 @@ funnel: {
 
 `gtm-toolkit generate --llms` writes `llms.txt`: your site's name and description, every post with its address, date and summary, and your call to action. Assistants read a page like this before deciding what to cite.
 
+### What’s New in 0.6.2
+
+Eighteen fixes from running every command and comparing what it did with what this README said. The ones you are most likely to meet come first.
+
+- `generate` and `audit` read `content.contentPath` and `content.outputPath` for every file. robots.txt and sitemap.xml used to go to `public/` whatever the config said.
+- `robots.customRules` is written into robots.txt.
+- `generate --force` writes the chosen files again, so `sitemap.xml` and `llms.txt` can follow new posts. Without it nothing is overwritten.
+- `init` no longer replaces a `gtm.config.js` that exists unless you pass `--force` or answer yes to its question.
+- `init` uses the framework it detects. `--framework` used to default to `nextjs` and win.
+- Exit codes: `analyze --keywords` without credentials, a `generate` that cannot write, and a word where a flag was meant all exit 1. `audit` with no flag runs both audits.
+- `analyze` prints only JSON on stdout, and `--output` works with `--gaps` and `--keywords` as well as `--competitor`.
+- `suggestions` and `fix` no longer recommend commands that do not exist or print time estimates, `--max-per-file` works, and a clean project has nothing left to review.
+- `.mdx` posts pass the file-name rule (SEO-006).
+- The AI overview keyword export (`reports/ai-overview-keywords.csv`) no longer fails on its own filter.
+- `init` adds `secrets/` to `.gitignore` when it stores a Search Console key there, and no longer writes a Gemini API key into `gtm.config.js`: set `GEMINI_API_KEY`.
+- `sitemap.xml` lists the home page, your posts and the pages you name in `sitemap.pages`. It used to list `/about`, `/services`, `/blog` and `/contact` for every site.
+- `robots.allowAIBots: false` closes only the AI crawlers. It used to drop the Googlebot, bingbot and social crawler groups too.
+- `generate` stops without a `gtm.config.js`. It used to write files for `https://example.com`.
+- Lint details: an info finding (SEO-040) is printed as info, the summary line says what its numbers are out of, a bare URL as link text fails SEO-014, and one or two keyword mentions in a short post no longer fail SEO-052.
+- Every config key `init` writes is read by a command. Four keys that nothing read are no longer written (the changelog names them); `seo.twitterHandle`, `seo.facebookAppId`, `analytics.ga4`, `analytics.posthog` and `ai.model` are now used.
+- The `analyze` prompts are about your project: the competitor prompt names your site, and the gaps prompt lists the competitors in `reports/competitors.md`.
+- Help text no longer calls `suggestions` "AI-powered" or `analyze` "AI-driven". Both write prompts for an assistant you run; only `analyze --keywords` can call a model.
+- See [CHANGELOG.md](CHANGELOG.md) for each one in full.
+
 ### What’s New in 0.6.1
 
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `lint` no longer reads fenced code blocks as prose.
-- `robots.customRules` is written into robots.txt.
-- Help text no longer calls `suggestions` "AI-powered" or `analyze` "AI-driven". Both write prompts for an assistant you run; only `analyze --keywords` can call a model.
-- The `analyze` prompts are about your project: the competitor prompt names your site, and the gaps prompt lists the competitors in `reports/competitors.md`.
-- Every config key `init` writes is read by a command. Four keys that nothing read are no longer written (the changelog names them); `seo.twitterHandle`, `seo.facebookAppId`, `analytics.ga4`, `analytics.posthog` and `ai.model` are now used.
-- Lint details: an info finding (SEO-040) is printed as info, the summary line says what its numbers are out of, a bare URL as link text fails SEO-014, and one or two keyword mentions in a short post no longer fail SEO-052.
-- `generate` stops without a `gtm.config.js`. It used to write files for `https://example.com`.
-- `robots.allowAIBots: false` closes only the AI crawlers. It used to drop the Googlebot, bingbot and social crawler groups too.
-- `sitemap.xml` lists the home page, your posts and the pages you name in `sitemap.pages`. It used to list `/about`, `/services`, `/blog` and `/contact` for every site.
-- `init` adds `secrets/` to `.gitignore` when it stores a Search Console key there, and no longer writes a Gemini API key into `gtm.config.js`: set `GEMINI_API_KEY`.
-- `.mdx` posts pass the file-name rule (SEO-006).
-- `suggestions` and `fix` no longer recommend commands that do not exist or print time estimates, `--max-per-file` works, and a clean project has nothing left to review.
-- `analyze` prints only JSON on stdout, and `--output` works with `--gaps` and `--keywords` as well as `--competitor`.
-- Exit codes: `analyze --keywords` without credentials, a `generate` that cannot write, and a word where a flag was meant all exit 1. `audit` with no flag runs both audits.
-- `init` uses the framework it detects. `--framework` used to default to `nextjs` and win.
-- `init` no longer replaces a `gtm.config.js` that exists unless you pass `--force` or answer yes to its question.
-- `generate --force` writes the chosen files again, so `sitemap.xml` and `llms.txt` can follow new posts. Without it nothing is overwritten.
-- `generate` and `audit` read `content.contentPath` and `content.outputPath` for every file. robots.txt and sitemap.xml used to go to `public/` whatever the config said.
 
 ### What’s New in 0.6.0
 - **The quick start works as documented.** `lint`, `audit` and `suggestions` now read `gtm.config.js`, and a post with an unquoted `date:` no longer fails.

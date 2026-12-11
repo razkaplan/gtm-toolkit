@@ -25,6 +25,8 @@ node evals/promise/run.mjs --package <dir>      # any installed copy, e.g. node_
 | 0.6.0 (with the slop check) | 39 of 39 | 100% |
 | 0.6.0 (with the eval built in) | 40 of 40 | 100% |
 | 0.6.0 (with the bundled skill) | 41 of 41 | 100% |
+| 0.6.1 (published), scored on the promises of 0.6.2 | 42 of 58 | 72.4% |
+| 0.6.2 (18 fixes from the documentation audit, 17 new promises) | 58 of 58 | 100% |
 
 The same eval ships in the npm package: `gtm-toolkit eval` runs it against whatever copy is installed.
 

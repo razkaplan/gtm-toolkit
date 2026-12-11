@@ -29,7 +29,7 @@ export interface GTMConfig {
     facebookAppId?: string;
   };
   content: {
-    // Not read by any command. Kept so configs written before 0.6.1 still type-check.
+    // Not read by any command. Kept so configs written before 0.6.2 still type-check.
     blogPath?: string;
     contentPath?: string;
     outputPath?: string;
@@ -49,7 +49,7 @@ export interface GTMConfig {
   geo: {
     // Switches on the AI overview keyword report in `generate`.
     enabled: boolean;
-    // Not read by any command. Kept so configs written before 0.6.1 still type-check.
+    // Not read by any command. Kept so configs written before 0.6.2 still type-check.
     optimizeForAI?: boolean;
     structuredData?: boolean;
   };
@@ -70,7 +70,7 @@ export interface GTMConfig {
     apiKey?: string;
     // The Gemini model `analyze --keywords` asks. Default: gemini-flash-latest.
     model?: string;
-    // Not read by any command. Kept so configs written before 0.6.1 still type-check.
+    // Not read by any command. Kept so configs written before 0.6.2 still type-check.
     assistant?: 'local-ai' | 'gemini';
   };
 }

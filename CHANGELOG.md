@@ -1,9 +1,9 @@
 
-## [0.6.1] - 2026-12-11
+## [0.6.2] - 2026-12-11
+
+Eighteen fixes from running every command in the published 0.6.0 and comparing what it did with what the documentation said. Each has a test that failed before the fix.
 
 ### Fixed
-- `slop` no longer reads link text or words inside double quotation marks. Both are someone else's wording: a book title in a link ("The Work of Art in the Age of Mechanical Reproduction") and a word inside a direct quotation were reported as the writer's slop. Found by running 0.6.0 over 28 real posts.
-- `lint` no longer reads fenced code blocks as prose. A `#` comment in a shell sample failed the H1 rule (SEO-010), and `example.com` in a code sample failed the placeholder rule (SEO-031).
 - `generate` writes `robots.txt` and `sitemap.xml` to `content.outputPath`, and the sitemap reads posts from `content.contentPath`. Both files always went to `public/` and the sitemap always read `content/`, while `llms.txt` already followed the config. `audit` reads the same two folders, so it no longer reports a missing robots.txt that sits in the configured folder.
 - `robots.customRules` reaches `robots.txt`. The config holds lines of text and the generator wanted rule objects, so the key did nothing. A line before any `User-agent:` line joins the group for every crawler; a `User-agent:` line starts a group, and replaces the generated group for that crawler, so no crawler is listed twice.
 - A failed Search Console fetch no longer writes a "No keyword data available" table to `reports/keywords.md`. That file then stopped every later run from writing a real report. Nothing is written when there is no data, the reason is printed on one line, and an empty report left by an earlier version no longer blocks the next run.
@@ -47,6 +47,12 @@
 - `seo.twitterHandle` and `seo.facebookAppId` are read: `generate --meta` writes them into `seo/meta-tags.json` as `twitter.site` and `facebook.appId`.
 - `analytics.ga4` and `analytics.posthog` are read: `generate --meta` writes the ids into `seo/meta-tags.json` under `analytics`, for the code that builds the page head. A provider with `enabled: false` is left out.
 - `ai.model` is read: it picks the Gemini model for `analyze --keywords`. The client had `gemini-pro` hard-coded, a name Google no longer lists. The default is now the `gemini-flash-latest` alias.
+
+## [0.6.1] - 2026-12-11
+
+### Fixed
+- `slop` no longer reads link text or words inside double quotation marks. Both are someone else's wording: a book title in a link ("The Work of Art in the Age of Mechanical Reproduction") and a word inside a direct quotation were reported as the writer's slop. Found by running 0.6.0 over 28 real posts.
+- `lint` no longer reads fenced code blocks as prose. A `#` comment in a shell sample failed the H1 rule (SEO-010), and `example.com` in a code sample failed the placeholder rule (SEO-031).
 
 ## [0.6.0] - 2026-12-10
 
