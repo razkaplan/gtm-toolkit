@@ -763,6 +763,16 @@ export const PROMISES = [
     },
   },
   {
+    id: "keyword-rules-named",
+    promise: "The keyword checks are the title (SEO-001), the summary (SEO-004), the opening (SEO-012) and density (SEO-052), and they run only when seo.keywords is set",
+    source: 'README: "Configuration", the seo.keywords row',
+    check: (h) => {
+      const without = h.failedRules(h.project({ ...CONFIG, seo: { ...CONFIG.seo, keywords: undefined } }))
+      const absent = h.failedRules(h.project({ ...CONFIG, seo: { ...CONFIG.seo, keywords: ["zebra crossing"] } }))
+      return without.length === 0 && JSON.stringify(absent.sort()) === JSON.stringify(["SEO-001", "SEO-004", "SEO-012"])
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",

@@ -24,6 +24,12 @@
 - `init` no longer prints `export GSC_CREDENTIALS_FILE=...`. No code reads that variable; the path is in `gtm.config.js` under `analytics.gsc.credentialsPath`.
 - `robots.allowAIBots: false` closes only the AI crawlers. It also dropped the groups for Googlebot, Googlebot-Image, bingbot, facebookexternalhit and Twitterbot. Those crawlers then fell under the group for every crawler, so they were not blocked, but they lost their own rules.
 - `generate` stops with exit code 1 when the folder has no `gtm.config.js`, and writes nothing. It used to write a `robots.txt` and a `sitemap.xml` for `https://example.com` without a word.
+- `lint` prints an info finding as `[info]`. SEO-040 (sentence length) has severity info and was printed as `[warning]`.
+- The console summary line adds up and says what it is out of: `errors: 0 | warnings: 1 | passed: 16 of 17 (16 SEO rules and the call-to-action rule)`. Info findings get their own count when there are any. The JSON summary gains an `info` field.
+- SEO-014 catches a bare URL used as link text (`[https://...](...)`, `[www...](...)`). It only caught the exact words "click here", "here", "link" and "read more".
+- SEO-052 no longer fails a short post for one or two mentions of a keyword: one keyword in 38 words is 2.6%. A keyword with punctuation in it (`c++`) no longer breaks the rule.
+- Rule descriptions match the rules: SEO-040 says "over 30 words" (it said "25-30"), and SEO-006 says it checks the date prefix (it said "matching title gist", which it never checked).
+- Documentation: SEO-004 (summary) is a keyword rule too once `seo.keywords` is set. The 0.6.0 notes named only SEO-001, SEO-012 and SEO-052; that line is corrected, and `guide` and the README name all four.
 
 ### Added
 - `generate --force` writes the chosen files again when they exist: `robots.txt`, `sitemap.xml`, `llms.txt`, `seo/meta-tags.json` and `reports/keywords.md`. Without the flag nothing is overwritten, as before, and the message for a skipped file names the flag. `reports/competitors.md` and `reports/target-audience.md` are notes a person writes and are never written twice.
@@ -73,7 +79,7 @@
 ### Changed
 - Title and summary length, heading order and image alt text are no longer labelled auto-fixable. They need writing, so they are listed as manual work and are never counted as applied.
 - `fix` exits with code 1 when a fix it attempted could not be applied.
-- Lint rules no longer carry the author's own blog settings. Categories are accepted freely unless the project lists them in `content.categories`. Keyword rules (SEO-001, SEO-012, SEO-052) are skipped until `seo.keywords` is set. The read time field is accepted as `readTime`, `Readtime`, `readtime` or `read_time`.
+- Lint rules no longer carry the author's own blog settings. Categories are accepted freely unless the project lists them in `content.categories`. Keyword rules (SEO-001, SEO-004, SEO-012, SEO-052) are skipped until `seo.keywords` is set. The read time field is accepted as `readTime`, `Readtime`, `readtime` or `read_time`.
 - `npm test` builds the CLI and runs end-to-end tests of the documented quick start.
 
 ## [0.5.4] - 2026-12-10

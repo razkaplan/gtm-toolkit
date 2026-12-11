@@ -101,16 +101,25 @@ export function createLintCommand(): Command {
                 : chalk.green.bold('✓');
 
             console.log(`\n${heading} ${chalk.bold(relativePath)} (${entry.score.toFixed(1)}%)`);
+            // Every number, and what they are out of, so the line adds up.
+            const total = entry.results.length;
+            const funnelRules = entry.results.filter(result => result.rule.startsWith('GTM-')).length;
+            const outOf = funnelRules > 0 ? ` (${total - funnelRules} SEO rules and the call-to-action rule)` : '';
+            const info = entry.summary.info > 0 ? ` | info: ${entry.summary.info}` : '';
             console.log(
               chalk.gray(
-                `   errors: ${entry.summary.errors} | warnings: ${entry.summary.warnings} | passed: ${entry.summary.passed}`
+                `   errors: ${entry.summary.errors} | warnings: ${entry.summary.warnings}${info} | passed: ${entry.summary.passed} of ${total}${outOf}`
               )
             );
 
             entry.results
               .filter(result => !result.passed)
               .forEach(result => {
-                const label = result.severity === 'error' ? chalk.red('error') : chalk.yellow('warning');
+                const label = result.severity === 'error'
+                  ? chalk.red('error')
+                  : result.severity === 'warning'
+                    ? chalk.yellow('warning')
+                    : chalk.blue('info');
                 console.log(`   - [${label}] ${result.rule}: ${result.message}`);
                 if (result.suggestion) {
                   console.log(chalk.gray(`     suggestion: ${result.suggestion}`));

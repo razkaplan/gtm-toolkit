@@ -31,7 +31,7 @@ export function buildGuide(): string {
     ...FUNNEL_RULES.map(rule => `  ${rule.id} ${rule.severity.padEnd(7)} ${rule.description}; runs when funnel.ctaUrl is set (auto when funnel.ctaLine is set)`),
     '',
     'Frontmatter a post needs: title, date (YYYY-MM-DD), category, summary, readTime ("5 min read").',
-    'Keyword rules run only when seo.keywords is set in gtm.config.js.',
+    'The keyword checks in SEO-001, SEO-004, SEO-012 and SEO-052 run only when seo.keywords is set in gtm.config.js.',
     'Categories are free unless content.categories lists the allowed ones.',
     '',
     'Other commands:',
