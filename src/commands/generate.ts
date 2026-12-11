@@ -17,6 +17,17 @@ interface GenerateCommandOptions {
   meta?: boolean;
   llms?: boolean;
   all?: boolean;
+  force?: boolean;
+}
+
+// Shown when a file is left alone because it exists.
+const SKIPPED = 'Left as it is. Pass --force to write it again.';
+
+// keywords.md as the toolkit writes it when it has nothing to report: the note
+// that Search Console is not connected, or a table with no rows. Neither is a
+// report worth keeping, so neither stops a later run from writing a real one.
+function isEmptyKeywordsReport(text: string): boolean {
+  return text.includes('GSC credentials are not connected yet.') || text.includes('| No keyword data available |');
 }
 
 export async function generateCommand(options: GenerateCommandOptions = {}) {
@@ -76,8 +87,8 @@ export async function generateCommand(options: GenerateCommandOptions = {}) {
       const spinner = ora('Generating robots.txt...').start();
       try {
         const robotsPath = path.resolve(outputDir, 'robots.txt');
-        if (existsSync(robotsPath)) {
-          spinner.info(`robots.txt already exists at ${robotsPath}. Skipping to avoid overriding.`);
+        if (existsSync(robotsPath) && !options.force) {
+          spinner.info(`robots.txt already exists at ${robotsPath}. ${SKIPPED}`);
         } else {
           mkdirSync(outputDir, { recursive: true });
           const robotsGenerator = new RobotsGenerator(config);
@@ -98,8 +109,8 @@ export async function generateCommand(options: GenerateCommandOptions = {}) {
       const spinner = ora('Generating sitemap.xml...').start();
       try {
         const sitemapPath = path.resolve(outputDir, 'sitemap.xml');
-        if (existsSync(sitemapPath)) {
-          spinner.info(`sitemap.xml already exists at ${sitemapPath}. Skipping to avoid overriding.`);
+        if (existsSync(sitemapPath) && !options.force) {
+          spinner.info(`sitemap.xml already exists at ${sitemapPath}. ${SKIPPED}`);
         } else {
           mkdirSync(outputDir, { recursive: true });
           const sitemapGenerator = new SitemapGenerator(config);
@@ -121,8 +132,8 @@ export async function generateCommand(options: GenerateCommandOptions = {}) {
       const spinner = ora('Generating llms.txt...').start();
       try {
         const llmsPath = path.resolve(outputDir, 'llms.txt');
-        if (existsSync(llmsPath)) {
-          spinner.info(`llms.txt already exists at ${llmsPath}. Skipping to avoid overriding.`);
+        if (existsSync(llmsPath) && !options.force) {
+          spinner.info(`llms.txt already exists at ${llmsPath}. ${SKIPPED}`);
         } else {
           mkdirSync(outputDir, { recursive: true });
           writeFileSync(llmsPath, buildLlmsTxt(config, contentDir), 'utf8');
@@ -135,14 +146,14 @@ export async function generateCommand(options: GenerateCommandOptions = {}) {
     }
 
     // Generate meta tags: site-wide defaults as data, for teams that build
-    // their <head> in code. Filled in from the config, never overwritten.
+    // their <head> in code. Filled in from the config.
     if (options.meta || options.all) {
       const spinner = ora('Generating meta tags template...').start();
       try {
         const metaRelative = path.join('seo', 'meta-tags.json');
         const metaPath = path.resolve(metaRelative);
-        if (existsSync(metaPath)) {
-          spinner.info(`Meta tags template already exists at ${metaRelative}. Skipping to avoid overriding.`);
+        if (existsSync(metaPath) && !options.force) {
+          spinner.info(`Meta tags template already exists at ${metaRelative}. ${SKIPPED}`);
         } else {
           mkdirSync(path.dirname(metaPath), { recursive: true });
           writeFileSync(metaPath, JSON.stringify(buildMetaTemplate(config), null, 2) + '\n', 'utf8');
@@ -179,14 +190,16 @@ export async function generateCommand(options: GenerateCommandOptions = {}) {
     console.error(chalk.red('❌ Generation failed:'), error);
   } finally {
     try {
-      await ensureStrategyDocs(config);
+      await ensureStrategyDocs(config, Boolean(options.force));
     } catch (docError) {
       console.warn(chalk.yellow(`⚠️  Unable to update strategy docs: ${(docError as Error).message}`));
     }
   }
 }
 
-async function ensureStrategyDocs(config: GTMConfig): Promise<void> {
+// competitors.md and target-audience.md are notes a person writes, so they are
+// never written twice. keywords.md is a report: --force refreshes it.
+async function ensureStrategyDocs(config: GTMConfig, force: boolean = false): Promise<void> {
   const reportsDir = path.resolve('reports');
   if (!existsSync(reportsDir)) {
     mkdirSync(reportsDir, { recursive: true });
@@ -228,12 +241,19 @@ Run \`gtm-toolkit init\` to populate this template with guided prompts and keep 
   }
 
   const keywordsPath = path.join(reportsDir, 'keywords.md');
+  const gscConfig = config.analytics?.gsc;
+  const gscConnected = Boolean(gscConfig?.enabled && gscConfig.credentialsPath);
   if (existsSync(keywordsPath)) {
-    console.log(chalk.gray(`ℹ️  Found existing keywords.md at ${keywordsPath}; leaving it unchanged.`));
-    return;
+    const replaceable = force || isEmptyKeywordsReport(readFileSync(keywordsPath, 'utf8'));
+    // Nothing new to put in its place without Search Console.
+    if (!replaceable || !gscConnected) {
+      if (!replaceable) {
+        console.log(chalk.gray(`ℹ️  Found existing keywords.md at ${keywordsPath}; leaving it unchanged. Pass --force to refresh it.`));
+      }
+      return;
+    }
   }
 
-  const gscConfig = config.analytics?.gsc;
   if (!gscConfig?.enabled || !gscConfig.credentialsPath) {
     const placeholder = `# Google Search Console Keyword Insights
 
@@ -268,6 +288,13 @@ Until credentials are connected, this file is a placeholder to remind you to int
       rowLimit: 50
     });
 
+    // No rows means the fetch failed or the property has no data yet. A table
+    // with nothing in it would only stand in the way of the next run.
+    if (performance.length === 0) {
+      console.warn(chalk.yellow(`⚠️  Search Console returned no keyword data for ${siteUrl}, so reports/keywords.md was not written. Check the credentials file and that the service account can read this property, then run generate again.`));
+      return;
+    }
+
     const tableRows = performance.slice(0, 20).map(row => {
       const ctrPercent = `${(row.ctr * 100).toFixed(2)}%`;
       const avgPosition = row.position ? row.position.toFixed(1) : 'n/a';
@@ -283,7 +310,7 @@ These queries were pulled automatically from Google Search Console. Prioritize t
 
 | Query | Clicks | Impressions | CTR | Avg. Position |
 | --- | --- | --- | --- | --- |
-${tableRows.length > 0 ? tableRows.join('\n') : '| No keyword data available | 0 | 0 | 0% | n/a |'}
+${tableRows.join('\n')}
 
 ## Next Steps
 
@@ -293,7 +320,7 @@ ${tableRows.length > 0 ? tableRows.join('\n') : '| No keyword data available | 0
 `;
 
     writeFileSync(keywordsPath, keywordsTemplate, 'utf8');
-    console.log(chalk.green(`📄 Created keyword insight report at ${keywordsPath}`));
+    console.log(chalk.green(`📄 Wrote keyword insight report to ${keywordsPath}`));
   } catch (error) {
     console.error(chalk.red('❌ Failed to generate keywords.md from Google Search Console data.'));
     console.error(chalk.red((error as Error).message));
