@@ -26,6 +26,12 @@ gtm-toolkit fix content --auto --worksheet      # makes the mechanical fixes, li
 gtm-toolkit fix --apply gtm-fixes.json          # writes your answers into the posts
 ```
 
+Tell your agent the toolkit is there. This adds a ten-line block with the loop above to its instructions:
+
+```bash
+gtm-toolkit guide --agents >> AGENTS.md
+```
+
 Some problems need words: a title that is too short needs a better title. The worksheet lists each of those with the text as it is now and an empty `replacement`. You or your agent write the words, and the toolkit finds the place, makes the edit and checks the answer against the same rule. An answer that still breaks its rule is not written; it stays in the worksheet with the reason.
 
 `evals/` holds two evals: one that checks every promise in this README against the CLI, and one that gives the same content task to an agent with the toolkit, with a marketing skill, and with neither, and records tokens, cost and accuracy.

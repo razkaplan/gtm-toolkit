@@ -486,6 +486,20 @@ export const PROMISES = [
     },
   },
   {
+    id: "guide-for-agents",
+    promise: "guide --agents prints a short block for a project's agent instructions (AGENTS.md, CLAUDE.md): the check, the worksheet loop, and where the rules are",
+    source: 'README: "Working with a coding agent"',
+    check: (h) => {
+      const out = h.run(h.project(), "guide", "--agents").stdout
+      return (
+        out.startsWith("## Content checks (gtm-toolkit)") &&
+        out.split("\n").length <= 14 &&
+        /lint <path> --format compact/.test(out) && /fix <path> --auto --worksheet/.test(out) && /fix --apply gtm-fixes\.json/.test(out) && /gtm-toolkit guide/.test(out) &&
+        h.readme.includes("gtm-toolkit guide --agents >> AGENTS.md")
+      )
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",

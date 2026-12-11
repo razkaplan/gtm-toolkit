@@ -1,8 +1,8 @@
 {
   "label": "0.6.0",
   "version": "0.6.0",
-  "kept": 36,
-  "total": 36,
+  "kept": 37,
+  "total": 37,
   "score": 100,
   "results": [
     {
@@ -206,6 +206,12 @@
     {
       "id": "worksheet-apply",
       "promise": "fix --apply writes the filled-in worksheet into the posts; an answer that still breaks its rule is not written and stays in the worksheet with the reason",
+      "source": "README: \"Working with a coding agent\"",
+      "pass": true
+    },
+    {
+      "id": "guide-for-agents",
+      "promise": "guide --agents prints a short block for a project's agent instructions (AGENTS.md, CLAUDE.md): the check, the worksheet loop, and where the rules are",
       "source": "README: \"Working with a coding agent\"",
       "pass": true
     },
