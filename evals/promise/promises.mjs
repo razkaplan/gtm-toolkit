@@ -680,6 +680,18 @@ export const PROMISES = [
     },
   },
   {
+    id: "analyze-json-pipeable",
+    promise: "analyze prints JSON and nothing else on stdout, and --output saves it in every mode",
+    source: 'README: "Commands", the analyze row',
+    check: (h) => {
+      const dir = h.project()
+      const gaps = JSON.parse(h.run(dir, "analyze", "--gaps").stdout)
+      const competitor = JSON.parse(h.run(dir, "analyze", "--competitor", "https://rival.test").stdout)
+      const saved = h.run(dir, "analyze", "--gaps", "--output", "gaps.json")
+      return /Content Gap/.test(gaps.title) && /rival\.test/.test(competitor.prompt) && saved.stdout.trim() === "" && JSON.parse(h.read(dir, "gaps.json")).title === gaps.title
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",
