@@ -33,37 +33,22 @@ function isEmptyKeywordsReport(text: string): boolean {
 export async function generateCommand(options: GenerateCommandOptions = {}) {
   console.log(chalk.cyan('🔧 GTM Toolkit Generator'));
   
-  // Load config
+  // The files this command writes carry the site's address. Without a config
+  // there is no address, and files for a placeholder domain do harm: a
+  // robots.txt that points at someone else's sitemap, a sitemap of pages on
+  // example.com.
+  if (!existsSync('gtm.config.js')) {
+    console.error(chalk.red('❌ No gtm.config.js in this folder, so there is no site to generate files for.'));
+    console.error(chalk.gray('   Create one with: gtm-toolkit init --yes --site-url https://your-site.com'));
+    process.exitCode = 1;
+    return;
+  }
+
   let config: GTMConfig;
   try {
-    if (existsSync('gtm.config.js')) {
-      config = require(process.cwd() + '/gtm.config.js');
-    } else {
-      // Default config
-      config = {
-        framework: 'nextjs',
-        analytics: {},
-        seo: {
-          siteName: 'My Site',
-          siteUrl: 'https://example.com',
-          defaultTitle: 'My Site',
-          defaultDescription: 'My site description'
-        },
-        content: {},
-        robots: {
-          allowAIBots: true,
-          customRules: [],
-          sitemapUrl: 'https://example.com/sitemap.xml'
-        },
-        geo: {
-          enabled: true,
-          optimizeForAI: true,
-          structuredData: true
-        }
-      } as GTMConfig;
-    }
+    config = require(process.cwd() + '/gtm.config.js');
   } catch (error) {
-    console.error(chalk.red('❌ Failed to load config:'), error);
+    console.error(chalk.red(`❌ Could not read gtm.config.js: ${(error as Error).message}`));
     process.exitCode = 1;
     return;
   }

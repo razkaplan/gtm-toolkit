@@ -23,6 +23,7 @@
 - `init` with prompts adds `secrets/` to `.gitignore` when it stores a Search Console key there. It used to print "(git-ignored)" and never write the file.
 - `init` no longer prints `export GSC_CREDENTIALS_FILE=...`. No code reads that variable; the path is in `gtm.config.js` under `analytics.gsc.credentialsPath`.
 - `robots.allowAIBots: false` closes only the AI crawlers. It also dropped the groups for Googlebot, Googlebot-Image, bingbot, facebookexternalhit and Twitterbot. Those crawlers then fell under the group for every crawler, so they were not blocked, but they lost their own rules.
+- `generate` stops with exit code 1 when the folder has no `gtm.config.js`, and writes nothing. It used to write a `robots.txt` and a `sitemap.xml` for `https://example.com` without a word.
 
 ### Added
 - `generate --force` writes the chosen files again when they exist: `robots.txt`, `sitemap.xml`, `llms.txt`, `seo/meta-tags.json` and `reports/keywords.md`. Without the flag nothing is overwritten, as before, and the message for a skipped file names the flag. `reports/competitors.md` and `reports/target-audience.md` are notes a person writes and are never written twice.

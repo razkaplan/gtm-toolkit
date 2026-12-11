@@ -753,6 +753,16 @@ export const PROMISES = [
     },
   },
   {
+    id: "generate-needs-config",
+    promise: "generate writes nothing without gtm.config.js and exits 1, so no file is ever written for a placeholder domain",
+    source: 'README: "Quick Start"',
+    check: (h) => {
+      const dir = h.project(null)
+      const r = h.run(dir, "generate", "--all")
+      return r.status === 1 && /gtm-toolkit init/.test(r.all) && !fs.existsSync(path.join(dir, "public")) && !fs.existsSync(path.join(dir, "reports"))
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",

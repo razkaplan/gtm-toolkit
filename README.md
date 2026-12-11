@@ -25,7 +25,7 @@ npx gtm-toolkit lint content/blog
 npx gtm-toolkit generate --all
 ```
 
-`generate` leaves a file that exists alone. After adding posts, refresh the two files that list them with `npx gtm-toolkit generate --sitemap --llms --force`.
+`generate` needs `gtm.config.js`: without one it stops with exit code 1 and writes nothing. It leaves a file that exists alone. After adding posts, refresh the two files that list them with `npx gtm-toolkit generate --sitemap --llms --force`.
 
 `init` without `--yes` asks questions instead, and can install helper packages. Neither form replaces a `gtm.config.js` that exists: `--yes` stops with exit code 1 unless you add `--force`, and the prompts ask first.
 
@@ -148,6 +148,7 @@ funnel: {
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `lint` no longer reads fenced code blocks as prose.
 - `robots.customRules` is written into robots.txt.
+- `generate` stops without a `gtm.config.js`. It used to write files for `https://example.com`.
 - `robots.allowAIBots: false` closes only the AI crawlers. It used to drop the Googlebot, bingbot and social crawler groups too.
 - `sitemap.xml` lists the home page, your posts and the pages you name in `sitemap.pages`. It used to list `/about`, `/services`, `/blog` and `/contact` for every site.
 - `init` adds `secrets/` to `.gitignore` when it stores a Search Console key there, and no longer writes a Gemini API key into `gtm.config.js`: set `GEMINI_API_KEY`.
