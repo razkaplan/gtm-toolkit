@@ -1,8 +1,8 @@
 {
   "label": "0.6.0",
   "version": "0.6.0",
-  "kept": 34,
-  "total": 34,
+  "kept": 36,
+  "total": 36,
   "score": 100,
   "results": [
     {
@@ -195,6 +195,18 @@
       "id": "llms-txt",
       "promise": "generate --llms writes llms.txt: the site, each post with its address, date and summary, and the call to action",
       "source": "README: \"Funnel: be readable by AI assistants\"",
+      "pass": true
+    },
+    {
+      "id": "worksheet-lists-the-writing",
+      "promise": "fix --auto --worksheet makes the mechanical fixes and writes a worksheet with one entry for each thing that needs words, with the current text",
+      "source": "README: \"Working with a coding agent\"",
+      "pass": true
+    },
+    {
+      "id": "worksheet-apply",
+      "promise": "fix --apply writes the filled-in worksheet into the posts; an answer that still breaks its rule is not written and stays in the worksheet with the reason",
+      "source": "README: \"Working with a coding agent\"",
       "pass": true
     },
     {

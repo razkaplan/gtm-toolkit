@@ -41,6 +41,21 @@ The list is short. It checks the title, the summary, the date and the links. See
 
 A broken link or a missing summary costs more to fix after launch than before it.
 `
+// A post with three mechanical problems (date, read time, an H1 in the body)
+// and five that need a writer (title, summary, alt text, placeholder, link).
+export const MESSY_POST = `---
+title: "Launch notes"
+date: 10/01/2025
+category: "playbooks"
+summary: "What we shipped."
+---
+
+# Launch notes
+
+We shipped the release checklist update. Lorem ipsum dolor sit amet. It changes the order of the steps.
+
+![](/img/chart.png)
+`
 const FILE = "2024-12-25-release-checklist.md"
 
 export function harness(packageDir) {
@@ -180,7 +195,7 @@ export const PROMISES = [
       const r = h.run(h.project(), "guide")
       const rules = h.lint(h.project()).map((f) => f.rule)
       const out = r.stdout
-      return r.status === 0 && out.split("\n").length <= 70 && rules.every((id) => out.includes(id)) && /--format compact/.test(out) && /fix[^\n]*--auto/.test(out) && /SEO-002[^\n]*\(auto\)/.test(out)
+      return r.status === 0 && out.split("\n").length <= 70 && rules.every((id) => out.includes(id)) && /--format compact/.test(out) && /fix[^\n]*--auto/.test(out) && /SEO-002[^\n]*\(auto\)/.test(out) && /--worksheet/.test(out) && /fix --apply/.test(out)
     },
   },
   {
@@ -412,6 +427,62 @@ export const PROMISES = [
         txt.includes("[Book a session](https://acme.test/book)") &&
         h.read(dir, "public", "llms.txt") === "mine\n"
       )
+    },
+  },
+  {
+    id: "worksheet-lists-the-writing",
+    promise: "fix --auto --worksheet makes the mechanical fixes and writes a worksheet with one entry for each thing that needs words, with the current text",
+    source: 'README: "Working with a coding agent"',
+    check: (h) => {
+      const dir = h.project(CONFIG, { "2025-01-10-launch-notes.md": MESSY_POST })
+      const r = h.run(dir, "fix", "content", "--auto", "--worksheet")
+      if (r.status !== 0 || !fs.existsSync(path.join(dir, "gtm-fixes.json"))) return false
+      const sheet = JSON.parse(h.read(dir, "gtm-fixes.json"))
+      const by = Object.fromEntries(sheet.fixes.map((f) => [f.rule, f]))
+      const post = h.read(dir, "content", "blog", "2025-01-10-launch-notes.md")
+      return (
+        // The mechanical fixes were made and are not in the worksheet.
+        /^date: 2025-01-10$/m.test(post) && /^readTime: /m.test(post) && !by["SEO-002"] && !by["SEO-005"] && !by["SEO-010"] &&
+        by["SEO-001"].current === "Launch notes" &&
+        by["SEO-004"].current === "What we shipped." &&
+        by["SEO-020"].current === "![](/img/chart.png)" &&
+        by["SEO-031"].current === "Lorem ipsum dolor sit amet." &&
+        by["SEO-013"].current === "" &&
+        sheet.fixes.every((f) => f.replacement === null && f.file === "content/blog/2025-01-10-launch-notes.md" && typeof f.needs === "string")
+      )
+    },
+  },
+  {
+    id: "worksheet-apply",
+    promise: "fix --apply writes the filled-in worksheet into the posts; an answer that still breaks its rule is not written and stays in the worksheet with the reason",
+    source: 'README: "Working with a coding agent"',
+    check: (h) => {
+      const dir = h.project(CONFIG, { "2025-01-10-launch-notes.md": MESSY_POST })
+      h.run(dir, "fix", "content", "--auto", "--worksheet")
+      const sheet = JSON.parse(h.read(dir, "gtm-fixes.json"))
+      const answers = {
+        "SEO-001": "Too short",
+        "SEO-004": "What we shipped in the January release checklist update, why we changed the order of the steps, and what it means for your next launch.",
+        "SEO-020": "Bar chart of release checklist failures per month",
+        "SEO-031": "",
+        "SEO-013": "The full list is in [the release checklist](/docs/checklist).",
+      }
+      for (const f of sheet.fixes) f.replacement = answers[f.rule]
+      fs.writeFileSync(path.join(dir, "gtm-fixes.json"), JSON.stringify(sheet))
+      const first = h.run(dir, "fix", "--apply", "gtm-fixes.json")
+      const post = h.read(dir, "content", "blog", "2025-01-10-launch-notes.md")
+      const left = JSON.parse(h.read(dir, "gtm-fixes.json")).fixes
+      const firstOk =
+        first.status === 1 && // one answer was refused
+        post.includes('title: "Launch notes"') && // the short title was not written
+        post.includes(answers["SEO-004"]) && post.includes("![Bar chart of release checklist failures per month](/img/chart.png)") && !/lorem ipsum/i.test(post) && post.includes(answers["SEO-013"]) &&
+        left.length === 1 && left[0].rule === "SEO-001" && left[0].replacement === null && /9 chars/.test(left[0].refused) &&
+        /SEO-001/.test(first.stdout)
+      left[0].replacement = "Release Checklist Launch Notes for the January Update"
+      fs.writeFileSync(path.join(dir, "gtm-fixes.json"), JSON.stringify({ fixes: left }))
+      const second = h.run(dir, "fix", "--apply", "gtm-fixes.json")
+      const errors = h.lint(dir).filter((f) => !f.passed && f.severity === "error")
+      return firstOk && second.status === 0 && errors.length === 0 && JSON.parse(h.read(dir, "gtm-fixes.json")).fixes.length === 0
     },
   },
   {
