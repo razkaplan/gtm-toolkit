@@ -44,6 +44,11 @@ export interface GTMConfig {
     optimizeForAI: boolean;
     structuredData: boolean;
   };
+  // House rules for prose. emDashes: 'none' makes every em dash a hard slop
+  // finding; 'sparing' (default) leaves one or two in a long piece for review.
+  writing?: {
+    emDashes?: 'none' | 'sparing';
+  };
   // Where content should lead a reader. With ctaUrl set, lint flags posts that
   // do not link to it. With ctaLine set as well, `fix --auto` appends that line.
   funnel?: {

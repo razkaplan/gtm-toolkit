@@ -76,7 +76,8 @@
     "templates/",
     "README.md",
     "API.md",
-    "LICENSE"
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
     "node": ">=16.0.0"

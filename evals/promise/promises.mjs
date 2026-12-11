@@ -56,6 +56,26 @@ We shipped the release checklist update. Lorem ipsum dolor sit amet. It changes 
 
 ![](/img/chart.png)
 `
+// A post with eight planted AI-writing patterns, one or two per line.
+export const SLOPPY_POST = `---
+title: "Launch Notes for the January Release Checklist Update"
+date: 2025-01-10
+category: "playbooks"
+summary: "What we shipped in the January release checklist update, why we changed the order of the steps, and what it means for your next launch."
+readTime: "1 min read"
+---
+Here's the thing: this is not a checklist, it's a habit.
+
+We leverage the checklist on every post, highlighting our commitment to quality.
+
+The update marks a pivotal moment for the team.
+
+I hope this helps! Let me know if you'd like a shorter version.
+
+Read [the announcement](https://acme.test/news?utm_source=chatgpt.com) for the details.
+
+The result? Fewer broken links.
+`
 const FILE = "2024-12-25-release-checklist.md"
 
 export function harness(packageDir) {
@@ -497,6 +517,35 @@ export const PROMISES = [
         /lint <path> --format compact/.test(out) && /fix <path> --auto --worksheet/.test(out) && /fix --apply gtm-fixes\.json/.test(out) && /gtm-toolkit guide/.test(out) &&
         h.readme.includes("gtm-toolkit guide --agents >> AGENTS.md")
       )
+    },
+  },
+  {
+    id: "slop-finds-patterns",
+    promise: "gtm-toolkit slop names each AI-writing pattern it finds, with the file, the line and a fix, and --fail-on-hard exits 1",
+    source: 'README: "Catch AI slop before it ships"',
+    check: (h) => {
+      const dir = h.project(CONFIG, { "2025-01-10-launch-notes.md": SLOPPY_POST })
+      const r = h.run(dir, "slop", "content", "--format", "compact", "--fail-on-hard")
+      const lines = r.stdout.trim().split("\n")
+      const at = (n, pattern) => lines.some((l) => l.startsWith(`content/blog/2025-01-10-launch-notes.md:${n}: ${pattern} (hard): `) && l.includes(" -> "))
+      return (
+        r.status === 1 &&
+        at(8, "throat-clearing opener") && at(8, "binary contrast") && at(10, "banned word") && at(10, "superficial analysis") && at(12, "importance puffery") &&
+        at(14, "assistant residue") && at(16, "chatbot tracking link") && at(18, "self-answered question") &&
+        /^1 file, 1 with findings, \d+ hard, \d+ review$/.test(lines.at(-1))
+      )
+    },
+  },
+  {
+    id: "slop-leaves-good-writing",
+    promise: "slop reports nothing hard in plain writing, and does not read code blocks, inline code or quoted text",
+    source: 'README: "Catch AI slop before it ships"',
+    check: (h) => {
+      const quoted = GOOD_POST + "\n> Let me be clear: this is a game changer.\n\n```\nleverage = robust_delve()\n```\n\nThe flag is `--leverage`, and the eval harness runs it.\n"
+      const dir = h.project(CONFIG, { "2024-12-25-release-checklist.md": quoted })
+      const r = h.run(dir, "slop", "content", "--format", "json")
+      const report = JSON.parse(r.stdout)
+      return r.status === 0 && report.length === 1 && report[0].findings.filter((f) => f.severity === "hard").length === 0
     },
   },
   {

@@ -39,6 +39,7 @@ export function buildGuide(): string {
     '  gtm-toolkit generate --all                    robots.txt, sitemap.xml, llms.txt, seo/meta-tags.json (never overwrites)',
     '  gtm-toolkit lint <path> --format json         every rule for every file, as JSON',
     '  gtm-toolkit fix <path> --dry-run --auto       show the lines that would change',
+    '  gtm-toolkit slop <path> --format compact      AI-writing patterns, one line per finding: file, line, pattern, fix',
     '  gtm-toolkit audit --all                       a summary score for content and site files',
   ].join('\n');
 }
