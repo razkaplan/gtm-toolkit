@@ -729,6 +729,19 @@ export const PROMISES = [
     },
   },
   {
+    id: "sitemap-lists-real-pages",
+    promise: "sitemap.xml lists the home page, the posts and the pages named in sitemap.pages, and guesses no others",
+    source: 'README: "Configuration", the sitemap.pages row',
+    check: (h) => {
+      const locs = (dir) => [...h.read(dir, "public", "sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort()
+      const plain = h.project()
+      h.run(plain, "generate", "--sitemap")
+      const named = h.project({ ...CONFIG, sitemap: { pages: ["/pricing"] } })
+      h.run(named, "generate", "--sitemap")
+      return JSON.stringify(locs(plain)) === JSON.stringify(["https://acme.test/", "https://acme.test/blog/2024-12-25-release-checklist"]) && locs(named).includes("https://acme.test/pricing")
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",

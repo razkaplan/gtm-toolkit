@@ -118,7 +118,7 @@ export async function generateCommand(options: GenerateCommandOptions = {}) {
           await sitemapGenerator.generate({
             contentPath: contentDir,
             outputPath: outputDir,
-            staticPages: ['/', '/about', '/contact', '/blog', '/services']
+            staticPages: sitemapPages(config)
           });
           spinner.succeed('sitemap.xml generated');
         }
@@ -327,6 +327,17 @@ ${tableRows.join('\n')}
     console.error(chalk.red('❌ Failed to generate keywords.md from Google Search Console data.'));
     console.error(chalk.red((error as Error).message));
   }
+}
+
+// The pages the sitemap lists besides the posts: the home page, and the ones
+// the project names in sitemap.pages. Nothing is guessed: an address that does
+// not exist does harm in a sitemap.
+export function sitemapPages(config: GTMConfig): string[] {
+  const named = Array.isArray(config.sitemap?.pages) ? config.sitemap!.pages! : [];
+  const pages = named
+    .filter(page => typeof page === 'string' && page.trim())
+    .map(page => '/' + page.trim().replace(/^\/+|\/+$/g, ''));
+  return [...new Set(['/', ...pages])];
 }
 
 // Site-wide meta tag defaults, taken from gtm.config.js.

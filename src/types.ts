@@ -39,6 +39,11 @@ export interface GTMConfig {
     customRules: string[];
     sitemapUrl: string;
   };
+  // Pages to list in sitemap.xml besides the home page and the posts,
+  // e.g. ['/about', '/pricing'].
+  sitemap?: {
+    pages?: string[];
+  };
   geo: {
     enabled: boolean;
     optimizeForAI: boolean;
