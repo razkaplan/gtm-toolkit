@@ -44,5 +44,37 @@ test("init --yes changes nothing but gtm.config.js, and takes the other flags", 
   assert.equal(cfg.analytics.ga4.measurementId, "G-ABCDE12345")
   assert.equal(cfg.analytics.posthog, undefined)
   assert.equal(cfg.robots.allowAIBots, false)
-  assert.equal(run(dir, "init", "--yes", "--site-url", "https://acme.test", "--ga4-id", "nope").status, 1, "a malformed GA4 id is refused")
+  const fresh = project(null)
+  assert.equal(run(fresh, "init", "--yes", "--site-url", "https://acme.test", "--ga4-id", "nope").status, 1, "a malformed GA4 id is refused")
+  assert.ok(!fs.existsSync(path.join(fresh, "gtm.config.js")), "and no config is written")
+})
+
+// Written after the 2026-12-11 documentation audit: init replaced an existing
+// gtm.config.js without asking, with prompts and with --yes.
+test("init --yes refuses to replace a gtm.config.js that exists", () => {
+  const dir = project()
+  const cfgPath = path.join(dir, "gtm.config.js")
+  const before = fs.readFileSync(cfgPath, "utf8")
+  const r = run(dir, "init", "--yes", "--skip-install", "--site-url", "https://other.test")
+  assert.equal(r.status, 1, r.all)
+  assert.equal(fs.readFileSync(cfgPath, "utf8"), before, "the config is untouched")
+  assert.match(r.all, /already exists/)
+  assert.match(r.all, /--force/, "it says how to replace it on purpose")
+})
+
+test("init --yes --force replaces it", () => {
+  const dir = project()
+  const r = run(dir, "init", "--yes", "--force", "--skip-install", "--site-url", "https://other.test")
+  assert.equal(r.status, 0, r.all)
+  assert.ok(fs.readFileSync(path.join(dir, "gtm.config.js"), "utf8").includes("https://other.test"))
+})
+
+test("init with prompts and no terminal to answer on also leaves an existing config alone", () => {
+  const dir = project()
+  const cfgPath = path.join(dir, "gtm.config.js")
+  const before = fs.readFileSync(cfgPath, "utf8")
+  const r = run(dir, "init", "--skip-install")
+  assert.equal(r.status, 1, r.all)
+  assert.equal(fs.readFileSync(cfgPath, "utf8"), before)
+  assert.match(r.all, /--force/)
 })

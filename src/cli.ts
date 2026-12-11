@@ -66,6 +66,7 @@ program
   .option('--ga4-id <id>', 'GA4 measurement ID, e.g. G-XXXXXXXXXX')
   .option('--posthog-key <key>', 'PostHog project API key')
   .option('--no-ai-bots', 'block AI crawlers in the generated robots.txt')
+  .option('--force', 'replace a gtm.config.js that already exists')
   .action(initCommand);
 
 program

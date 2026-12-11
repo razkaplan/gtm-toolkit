@@ -27,7 +27,7 @@ npx gtm-toolkit generate --all
 
 `generate` leaves a file that exists alone. After adding posts, refresh the two files that list them with `npx gtm-toolkit generate --sitemap --llms --force`.
 
-`init` without `--yes` asks questions instead, and can install helper packages. Both forms replace an existing `gtm.config.js`.
+`init` without `--yes` asks questions instead, and can install helper packages. Neither form replaces a `gtm.config.js` that exists: `--yes` stops with exit code 1 unless you add `--force`, and the prompts ask first.
 
 ## Commands
 
@@ -146,6 +146,7 @@ funnel: {
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `lint` no longer reads fenced code blocks as prose.
 - `robots.customRules` is written into robots.txt.
+- `init` no longer replaces a `gtm.config.js` that exists unless you pass `--force` or answer yes to its question.
 - `generate --force` writes the chosen files again, so `sitemap.xml` and `llms.txt` can follow new posts. Without it nothing is overwritten.
 - `generate` and `audit` read `content.contentPath` and `content.outputPath` for every file. robots.txt and sitemap.xml used to go to `public/` whatever the config said.
 
@@ -238,7 +239,7 @@ Found while checking the documentation against the published package. They are l
 
 - The sitemap and `llms.txt` read three folders under `content.contentPath`: `blog`, `service` and `project`.
 - The sitemap always lists `/`, `/about`, `/services`, `/blog` and `/contact`.
-- `init` replaces an existing `gtm.config.js` without asking, and `--framework` defaults to `nextjs` whatever the project is.
+- `init --framework` defaults to `nextjs` whatever the project is.
 - `analyze --keywords` exits 0 when it stops for lack of credentials. `audit` and `generate` always exit 0.
 - `.mdx` files are linted but fail the file-name rule (SEO-006).
 
