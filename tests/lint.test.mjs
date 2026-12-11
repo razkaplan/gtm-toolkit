@@ -104,3 +104,13 @@ test("compact format: says so when there is nothing to lint", () => {
   assert.match(r.stderr, /No content files found in: no-such-folder/)
   assert.equal(r.stdout.trim(), "", "nothing on stdout that could be read as a result")
 })
+
+test("code blocks are not prose: a shell comment is not an H1 and example.com in a sample is not a placeholder", () => {
+  const withCode = GOOD_POST + "\n```bash\n# install it first\ncurl https://example.com/install.sh\n```\n\n~~~\n# another comment\n~~~\n"
+  const dir = project(CONFIG, { "2024-12-25-release-checklist.md": withCode })
+  assert.deepEqual(failed(lintJson(dir)), [], "a clean post with a code sample passes")
+  // Outside a code block both are still caught.
+  const real = GOOD_POST + "\n# A second H1\n\nSee example.com for more.\n"
+  const dir2 = project(CONFIG, { "2024-12-25-release-checklist.md": real })
+  assert.deepEqual(failed(lintJson(dir2)).sort(), ["SEO-010", "SEO-031"])
+})
