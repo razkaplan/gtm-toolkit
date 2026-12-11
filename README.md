@@ -143,6 +143,7 @@ funnel: {
 
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `lint` no longer reads fenced code blocks as prose.
+- `robots.customRules` is written into robots.txt.
 - `generate` and `audit` read `content.contentPath` and `content.outputPath` for every file. robots.txt and sitemap.xml used to go to `public/` whatever the config said.
 
 ### What’s New in 0.6.0
@@ -193,6 +194,7 @@ Keys you add when you want what they switch on:
 | `content.categories` | Posts must use one of these categories. Without it, any category passes. |
 | `funnel.ctaUrl`, `funnel.ctaText`, `funnel.ctaLine` | Rule GTM-001, its automatic fix, and the call to action in llms.txt. |
 | `writing.emDashes: 'none'` | Every em dash is a hard `slop` finding. |
+| `robots.customRules` | Lines added to robots.txt, such as `'Disallow: /drafts/'`. A line before any `User-agent:` line joins the group for every crawler. A `User-agent:` line starts a group, and replaces the generated group for that crawler. |
 | `robots.allowAIBots: false` | AI crawlers are listed as disallowed in robots.txt. |
 | `analytics.gsc`, `ai.apiKey` | One of them is needed by `analyze --keywords`. |
 
@@ -234,7 +236,6 @@ Found while checking the documentation against the published package. They are l
 - `generate` writes a file once. To refresh `sitemap.xml` or `llms.txt` after adding posts, delete the file and run it again.
 - The sitemap and `llms.txt` read three folders under `content.contentPath`: `blog`, `service` and `project`.
 - The sitemap always lists `/`, `/about`, `/services`, `/blog` and `/contact`.
-- `robots.customRules` is not yet written into robots.txt.
 - `init` replaces an existing `gtm.config.js` without asking, and `--framework` defaults to `nextjs` whatever the project is.
 - `analyze --keywords` exits 0 when it stops for lack of credentials. `audit` and `generate` always exit 0.
 - `.mdx` files are linted but fail the file-name rule (SEO-006).

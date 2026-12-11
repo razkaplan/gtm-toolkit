@@ -602,6 +602,18 @@ export const PROMISES = [
     },
   },
   {
+    id: "robots-custom-rules",
+    promise: "robots.customRules is written into robots.txt: loose lines join the group for every crawler, and a User-agent line starts a group that replaces the generated one",
+    source: 'README: "Configuration", the robots.customRules row',
+    check: (h) => {
+      const dir = h.project({ ...CONFIG, robots: { ...CONFIG.robots, customRules: ["Disallow: /drafts/", "User-agent: GPTBot", "Disallow: /"] } })
+      h.run(dir, "generate", "--robots")
+      const groups = h.read(dir, "public", "robots.txt").split(/\n\s*\n/)
+      const of = (agent) => groups.filter((g) => g.split("\n").includes(`User-agent: ${agent}`))
+      return of("*").length === 1 && /^Disallow: \/drafts\/$/m.test(of("*")[0]) && of("GPTBot").length === 1 && of("GPTBot")[0] === "User-agent: GPTBot\nDisallow: /"
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",

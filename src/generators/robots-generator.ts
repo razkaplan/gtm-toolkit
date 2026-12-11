@@ -28,6 +28,41 @@ export interface RobotRule {
   allow?: string[];
   disallow?: string[];
   crawlDelay?: number;
+  // Lines written as they are, after the ones above.
+  lines?: string[];
+}
+
+// robots.customRules in gtm.config.js is a list of robots.txt lines. Lines
+// before the first User-agent line belong to the group for every crawler; a
+// User-agent line starts a group of its own.
+export function parseCustomRules(customRules: unknown): { forAll: string[]; groups: RobotRule[] } {
+  const forAll: string[] = [];
+  const groups: RobotRule[] = [];
+  if (!Array.isArray(customRules)) return { forAll, groups };
+  let current: RobotRule | null = null;
+  for (const item of customRules) {
+    // A rule object, as the generator's own API takes them.
+    if (item && typeof item === 'object' && typeof (item as RobotRule).userAgent === 'string') {
+      groups.push(item as RobotRule);
+      current = null;
+      continue;
+    }
+    if (typeof item !== 'string') continue;
+    for (const raw of item.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line) continue;
+      const agent = line.match(/^user-agent\s*:\s*(.+)$/i);
+      if (agent) {
+        current = { userAgent: agent[1].trim(), lines: [] };
+        groups.push(current);
+      } else if (current) {
+        current.lines!.push(line);
+      } else {
+        forAll.push(line);
+      }
+    }
+  }
+  return { forAll, groups };
 }
 
 export interface AIBotConfig {
@@ -111,6 +146,20 @@ export class RobotsGenerator {
 
     // Add default rule for remaining bots
     rules.push(defaultRule);
+
+    // robots.customRules from the config. A custom group for a crawler that
+    // already has a group replaces it, so no crawler is listed twice.
+    const custom = parseCustomRules(this.config.robots?.customRules);
+    if (custom.forAll.length > 0) {
+      const everyCrawler = custom.groups.find(group => group.userAgent === '*') ?? defaultRule;
+      everyCrawler.lines = [...custom.forAll, ...(everyCrawler.lines ?? [])];
+    }
+    if (custom.groups.length > 0) {
+      const named = new Set(custom.groups.map(group => group.userAgent.toLowerCase()));
+      const kept = rules.filter(rule => !named.has(rule.userAgent.toLowerCase()));
+      rules.length = 0;
+      rules.push(...kept, ...custom.groups);
+    }
     
     // Add custom rules
     if (options.customRules) {
@@ -210,6 +259,12 @@ export class RobotsGenerator {
       
       if (rule.crawlDelay) {
         content += `Crawl-delay: ${rule.crawlDelay}\n`;
+      }
+
+      if (rule.lines) {
+        rule.lines.forEach(line => {
+          content += `${line}\n`;
+        });
       }
       
       content += '\n';
