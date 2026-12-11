@@ -23,6 +23,9 @@ node evals/promise/run.mjs --package <dir>      # any installed copy, e.g. node_
 | 0.6.0 (with the fix worksheet) | 36 of 36 | 100% |
 | 0.6.0 (with the block for agent instructions) | 37 of 37 | 100% |
 | 0.6.0 (with the slop check) | 39 of 39 | 100% |
+| 0.6.0 (with the eval built in) | 40 of 40 | 100% |
+
+The same eval ships in the npm package: `gtm-toolkit eval` runs it against whatever copy is installed.
 
 Results for each run are in `evals/promise/results/`. `npm test` runs every promise against the checkout (`tests/promise-eval.test.mjs`), so a broken promise fails the build.
 

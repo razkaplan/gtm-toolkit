@@ -74,6 +74,8 @@
   "files": [
     "dist/",
     "templates/",
+    "evals/promise/promises.mjs",
+    "evals/promise/run.mjs",
     "README.md",
     "API.md",
     "LICENSE",

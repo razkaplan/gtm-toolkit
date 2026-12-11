@@ -43,3 +43,14 @@ test("the README states the real number of lint rules", async () => {
   for (const claim of claims) assert.match(claim, new RegExp(`^${rules.length} `), `"${claim}" but there are ${rules.length} rules`)
   assert.equal(readme.includes(`What’s New in ${pkg.version}`), true, "the README has a section for the version being published")
 })
+
+test("the built-in eval and the third-party notice ship in the package", () => {
+  for (const f of ["evals/promise/promises.mjs", "evals/promise/run.mjs", "THIRD_PARTY_NOTICES.md"]) {
+    assert.ok(pkg.files.includes(f), `${f} is published`)
+    assert.ok(fs.existsSync(path.join(root, f)), `${f} exists`)
+  }
+  // The eval must run from an install: nothing outside the package, and no dependency of its own.
+  const promises = fs.readFileSync(path.join(root, "evals/promise/promises.mjs"), "utf8")
+  const imports = [...promises.matchAll(/^import .* from "([^"]+)"/gm)].map((m) => m[1])
+  assert.ok(imports.length > 0 && imports.every((name) => name.startsWith("node:")), `only Node built-ins: ${imports}`)
+})

@@ -15,6 +15,14 @@
 
 ## Why GTM Toolkit?
 
+### Check your install
+
+```bash
+gtm-toolkit eval
+```
+
+Runs every promise this README makes against the copy you installed, in throwaway projects, and prints the score. No model, no network. It prints only what is broken, and exits 1 if anything is. `gtm-toolkit eval --list` shows the other evals and where they run.
+
 ### Working with a coding agent
 
 An agent can run the whole check-and-fix loop in three commands and read the result in a few lines.
