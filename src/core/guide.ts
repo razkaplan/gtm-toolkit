@@ -42,3 +42,22 @@ export function buildGuide(): string {
     '  gtm-toolkit audit --all                       a summary score for content and site files',
   ].join('\n');
 }
+
+// `gtm-toolkit guide --agents`: a block for the project's agent instructions
+// (AGENTS.md, CLAUDE.md). An agent that has to look the workflow up often
+// does not, and writes its own checker instead. This puts the loop where the
+// agent already reads.
+export function buildAgentBlock(): string {
+  return [
+    '## Content checks (gtm-toolkit)',
+    '',
+    'This project checks and fixes its content with gtm-toolkit. Use it; do not write another checker.',
+    '',
+    '- Find problems: `npx gtm-toolkit lint <path> --format compact`. One line per problem: file, rule id, message.',
+    '- Fix them: `npx gtm-toolkit fix <path> --auto --worksheet` makes the mechanical fixes, then prints and saves',
+    '  `gtm-fixes.json`, one entry per problem that needs words. Write each `"replacement"` in that file, then run',
+    '  `npx gtm-toolkit fix --apply gtm-fixes.json`. An answer that still breaks its rule is refused with the reason.',
+    '- Check again with lint. Edit by hand only what is still listed.',
+    '- Every rule, on one screen: `npx gtm-toolkit guide`.',
+  ].join('\n');
+}

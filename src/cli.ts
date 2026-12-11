@@ -20,7 +20,7 @@ import { auditCommand } from './commands/audit';
 import { createSuggestionsCommand } from './commands/suggestions';
 import { createFixCommand } from './commands/fix';
 import { createLintCommand } from './commands/lint';
-import { buildGuide } from './core/guide';
+import { buildAgentBlock, buildGuide } from './core/guide';
 
 const program = new Command();
 const version = require('../package.json').version as string;
@@ -94,8 +94,9 @@ program
 program
   .command('guide')
   .description('Print a short working guide: the check and fix loop, and every rule')
-  .action(() => {
-    console.log(buildGuide());
+  .option('--agents', 'print a block for the project\'s agent instructions (AGENTS.md, CLAUDE.md)')
+  .action((options: { agents?: boolean }) => {
+    console.log(options.agents ? buildAgentBlock() : buildGuide());
   });
 
 program.addHelpText('after', '\nNew here, or a coding agent? Run `gtm-toolkit guide` for the whole workflow on one screen.');

@@ -6,6 +6,7 @@
 - `funnel.ctaUrl` in the config adds rule GTM-001: every post links to the call to action. With `funnel.ctaLine` set, `fix --auto` appends that line to posts that lack the link.
 - `generate --llms` writes `llms.txt`, the site index AI assistants read: each post with its address, date and summary, and the call to action. `generate --all` includes it.
 - `fix --worksheet` lists the problems that need words (title, summary, alt text, placeholder text, a missing internal link or call to action) in `gtm-fixes.json`, each with the current text. `fix --apply gtm-fixes.json` writes the answers into the posts and refuses any answer that still breaks its rule.
+- `guide --agents` prints a short block for a project's agent instructions (AGENTS.md, CLAUDE.md), so an agent uses the toolkit and does not write its own checker.
 - `guide` prints the whole workflow and every rule on one screen, for people in a hurry and for coding agents.
 - `lint --format compact` prints one line per problem, nothing for a clean file, and one summary line.
 - `fix` settles a date that can be read two ways (10/01/2025) from the file's date prefix, when the two agree.
