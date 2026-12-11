@@ -148,6 +148,7 @@ funnel: {
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `lint` no longer reads fenced code blocks as prose.
 - `robots.customRules` is written into robots.txt.
+- Lint details: an info finding (SEO-040) is printed as info, the summary line says what its numbers are out of, a bare URL as link text fails SEO-014, and one or two keyword mentions in a short post no longer fail SEO-052.
 - `generate` stops without a `gtm.config.js`. It used to write files for `https://example.com`.
 - `robots.allowAIBots: false` closes only the AI crawlers. It used to drop the Googlebot, bingbot and social crawler groups too.
 - `sitemap.xml` lists the home page, your posts and the pages you name in `sitemap.pages`. It used to list `/about`, `/services`, `/blog` and `/contact` for every site.
@@ -205,7 +206,7 @@ Keys you add when you want what they switch on:
 | Key | Effect |
 | --- | --- |
 | `content.contentPath`, `content.outputPath` | Where posts are read from, and where `generate` writes robots.txt, sitemap.xml and llms.txt. `audit` looks in the same two folders. |
-| `seo.keywords`, `seo.secondaryKeywords` | The keyword rules run only when these are set. |
+| `seo.keywords`, `seo.secondaryKeywords` | The keyword checks run only when these are set: the title (SEO-001), the summary (SEO-004), the opening (SEO-012) and keyword density (SEO-052). |
 | `content.categories` | Posts must use one of these categories. Without it, any category passes. |
 | `funnel.ctaUrl`, `funnel.ctaText`, `funnel.ctaLine` | Rule GTM-001, its automatic fix, and the call to action in llms.txt. |
 | `writing.emDashes: 'none'` | Every em dash is a hard `slop` finding. |

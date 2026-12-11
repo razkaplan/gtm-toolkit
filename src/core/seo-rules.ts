@@ -234,7 +234,7 @@ export const SEO_RULES: SEOLintRule[] = [
   {
     id: 'SEO-006',
     name: 'Filename Validation',
-    description: 'Filename is date-prefixed slug matching title gist',
+    description: 'File name starts with the date (YYYY-MM-DD-slug.md or .mdx), and that date matches the frontmatter date',
     severity: 'error',
     check: (content: string, frontmatter: any, filename?: string): SEOLintRuleResult => {
       if (!filename) {
@@ -382,7 +382,7 @@ export const SEO_RULES: SEOLintRule[] = [
   {
     id: 'SEO-014',
     name: 'Descriptive Link Text',
-    description: 'External links use descriptive anchor text',
+    description: 'Links use descriptive text, not a bare URL, "click here", "here", "link" or "read more"',
     severity: 'warning',
     check: (content: string, frontmatter: any): SEOLintRuleResult => {
       ignore(frontmatter);
@@ -391,7 +391,9 @@ export const SEO_RULES: SEOLintRule[] = [
 
       for (const link of links) {
         const linkText = link.match(/\[([^\]]+)\]/)?.[1] || '';
-        if (/^(https?:\/\/|www\.|click here|here|link|read more)$/i.test(linkText.trim())) {
+        // A bare address as the text (https://..., www...), or words that say
+        // nothing about where the link goes.
+        if (/^(https?:\/\/\S*|www\.\S+|click here|here|link|read more)$/i.test(linkText.trim())) {
           badLinks.push(linkText);
         }
       }
@@ -484,7 +486,7 @@ export const SEO_RULES: SEOLintRule[] = [
   {
     id: 'SEO-040',
     name: 'Sentence Length',
-    description: 'Sentences under 25-30 words in first two paragraphs',
+    description: 'No sentence over 30 words in the first two paragraphs',
     severity: 'info',
     check: (content: string, frontmatter: any): SEOLintRuleResult => {
       ignore(frontmatter);
@@ -553,7 +555,7 @@ export const SEO_RULES: SEOLintRule[] = [
   {
     id: 'SEO-052',
     name: 'Keyword Density',
-    description: 'Keyword density under 2.5%',
+    description: 'Keyword density under 2.5% (a keyword used once or twice is never counted as stuffing)',
     severity: 'warning',
     check: (content: string, frontmatter: any): SEOLintRuleResult => {
       ignore(frontmatter);
@@ -564,10 +566,13 @@ export const SEO_RULES: SEOLintRule[] = [
       const { primary } = getKeywords(frontmatter._options);
 
       for (const keyword of primary as string[]) {
-        const keywordCount = (bodyContent.match(new RegExp(keyword.toLowerCase(), 'g')) || []).length;
-        const density = (keywordCount / totalWords) * 100;
+        // The keyword as text, not as a pattern: "c++" is a keyword too.
+        const keywordCount = bodyContent.split(keyword.toLowerCase()).length - 1;
+        const density = totalWords > 0 ? (keywordCount / totalWords) * 100 : 0;
 
-        if (density > 2.5) {
+        // One or two mentions are not stuffing, whatever share of a short
+        // post they make up: one keyword in 38 words is already 2.6%.
+        if (density > 2.5 && keywordCount > 2) {
           return {
             passed: false,
             message: `Keyword "${keyword}" density is ${density.toFixed(1)}% (should be < 2.5%)`,
@@ -698,10 +703,12 @@ export const summarizeLintResults = (results: SEOLintResult[]): { summary: SEOLi
         acc.errors += 1;
       } else if (result.severity === 'warning') {
         acc.warnings += 1;
+      } else {
+        acc.info += 1;
       }
       return acc;
     },
-    { errors: 0, warnings: 0, passed: 0 }
+    { errors: 0, warnings: 0, info: 0, passed: 0 }
   );
 
   const score = results.length > 0 ? (summary.passed / results.length) * 100 : 100;

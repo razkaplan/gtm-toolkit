@@ -101,6 +101,8 @@ export interface SEOLintResult extends SEOLintRuleResult {
 export interface SEOLintSummary {
   errors: number;
   warnings: number;
+  // Findings of severity "info": worth a look, never a failure.
+  info: number;
   passed: number;
 }
 
