@@ -11,6 +11,7 @@ import { writeFileSync, readFileSync } from 'fs';
 import path from 'path';
 import { loadConfig } from '../utils/config';
 import { loadContentFiles } from '../utils/content-loader';
+import { aiApiKey } from '../utils/ai-key';
 
 interface AnalyzeCommandOptions {
   competitor?: string;
@@ -90,7 +91,7 @@ function printEntryPoints(): void {
   const entryPoints = [
     { flag: '--competitor <url>', description: 'A prompt that benchmarks a competitor page against yours.' },
     { flag: '--gaps', description: 'A prompt that looks for gaps, built from the titles of your own posts.' },
-    { flag: '--keywords <topic>', description: 'Search Console queries and keyword ideas. Needs analytics.gsc or ai.apiKey in gtm.config.js.' }
+    { flag: '--keywords <topic>', description: 'Search Console queries and keyword ideas. Needs analytics.gsc in gtm.config.js, or GEMINI_API_KEY in the environment.' }
   ];
 
   console.log(chalk.cyan('🔍 GTM Toolkit Analyzer'));
@@ -127,16 +128,17 @@ async function researchKeywords(topic: string): Promise<Record<string, unknown> 
     }
   }
 
-  if (!credentials && !config.ai?.apiKey) {
-    spinner.fail('Either GSC credentials or AI API Key is required for keyword research.');
-    note(chalk.yellow('Configure analytics.gsc or ai.apiKey in gtm.config.js.'));
+  const aiKey = aiApiKey(config);
+  if (!credentials && !aiKey) {
+    spinner.fail('Keyword research needs Search Console credentials or a Gemini API key.');
+    note(chalk.yellow('Configure analytics.gsc in gtm.config.js, or set GEMINI_API_KEY in your environment.'));
     return null;
   }
 
   const keywordsTool = new KeywordsResearchTool({
     siteUrl,
     gscCredentials: credentials,
-    aiAssistantKey: config.ai?.apiKey
+    aiAssistantKey: aiKey
   });
 
   try {

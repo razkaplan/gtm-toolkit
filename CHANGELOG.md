@@ -20,6 +20,8 @@
 - `fix` and `suggestions` on a clean project report nothing to do. A ready-made assistant prompt was added for every file and counted as a problem, so a project with no findings still showed "Manual review: 2".
 - `.mdx` posts pass the file-name rule (SEO-006). The rule accepted only `.md`, so every `.mdx` post failed it although `.mdx` files are linted.
 - The AI overview keyword export (`reports/ai-overview-keywords.csv`, written by `generate` when Search Console is connected) no longer fails on every run. Its default filter starts with `(?i)`, which Search Console accepts and JavaScript does not, and the export checked the filter with JavaScript before sending it. The filter is now checked without the flag group and sent with it.
+- `init` with prompts adds `secrets/` to `.gitignore` when it stores a Search Console key there. It used to print "(git-ignored)" and never write the file.
+- `init` no longer prints `export GSC_CREDENTIALS_FILE=...`. No code reads that variable; the path is in `gtm.config.js` under `analytics.gsc.credentialsPath`.
 
 ### Added
 - `generate --force` writes the chosen files again when they exist: `robots.txt`, `sitemap.xml`, `llms.txt`, `seo/meta-tags.json` and `reports/keywords.md`. Without the flag nothing is overwritten, as before, and the message for a skipped file names the flag. `reports/competitors.md` and `reports/target-audience.md` are notes a person writes and are never written twice.
@@ -27,6 +29,7 @@
 ### Changed
 - `analyze --keywords` prints one JSON document: the Search Console queries, the keyword ideas and the prompt for a local assistant under `prompt`. It used to print two documents with a line of text between them. Two analyses in one run (`--gaps --competitor <url>`) also print one document, keyed by analysis.
 - The plan and the console output carry no time estimates ("Estimated total time: 1.8 hours") and no promised results ("15-25% increase", "better rankings within 2-4 weeks", "prevent SEO penalties"). Nobody measured them. `estimatedTime` and `summary.estimatedTotalTime` are gone from `fix-execution-plan.json`.
+- `init` no longer asks for a Gemini API key and never writes one into `gtm.config.js`, a file that is committed. `analyze --keywords` reads the key from the `GEMINI_API_KEY` environment variable. `ai.apiKey` in an existing config is still read. If your config holds a key and the file is in git, move the key to the environment and rotate it.
 
 ## [0.6.0] - 2026-12-10
 

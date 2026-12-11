@@ -148,6 +148,7 @@ funnel: {
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `lint` no longer reads fenced code blocks as prose.
 - `robots.customRules` is written into robots.txt.
+- `init` adds `secrets/` to `.gitignore` when it stores a Search Console key there, and no longer writes a Gemini API key into `gtm.config.js`: set `GEMINI_API_KEY`.
 - `.mdx` posts pass the file-name rule (SEO-006).
 - `suggestions` and `fix` no longer recommend commands that do not exist or print time estimates, `--max-per-file` works, and a clean project has nothing left to review.
 - `analyze` prints only JSON on stdout, and `--output` works with `--gaps` and `--keywords` as well as `--competitor`.
@@ -207,7 +208,12 @@ Keys you add when you want what they switch on:
 | `writing.emDashes: 'none'` | Every em dash is a hard `slop` finding. |
 | `robots.customRules` | Lines added to robots.txt, such as `'Disallow: /drafts/'`. A line before any `User-agent:` line joins the group for every crawler. A `User-agent:` line starts a group, and replaces the generated group for that crawler. |
 | `robots.allowAIBots: false` | AI crawlers are listed as disallowed in robots.txt. |
-| `analytics.gsc`, `ai.apiKey` | One of them is needed by `analyze --keywords`. |
+| `analytics.gsc` | Search Console credentials, by file path. `analyze --keywords` needs this or a Gemini API key. |
+
+Secrets stay out of `gtm.config.js`, which is committed with the project:
+
+- The Gemini API key for `analyze --keywords` is read from the `GEMINI_API_KEY` environment variable. `init` does not ask for it or store it. (`ai.apiKey` in the config is still read, for projects that already keep it there.)
+- When `init` stores a Search Console key in `secrets/`, it adds `secrets/` to `.gitignore`.
 
 ## Use it in CI
 

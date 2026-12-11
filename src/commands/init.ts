@@ -25,6 +25,83 @@ interface InitCommandOptions {
   force?: boolean;
 }
 
+// The Search Console key is stored in secrets/. Git must leave that folder
+// alone, so it is added to .gitignore unless a line there already covers it.
+export function ignoreSecretsFolder(projectDir: string = process.cwd()): 'added' | 'present' {
+  const file = path.join(projectDir, '.gitignore');
+  const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  const covered = text.split(/\r?\n/).some(line => /^\/?secrets(\/(\*\*?)?)?$/.test(line.trim()));
+  if (covered) {
+    return 'present';
+  }
+  const gap = text && !text.endsWith('\n') ? '\n' : '';
+  fs.writeFileSync(file, `${text}${gap}# Search Console credentials (added by gtm-toolkit init)\nsecrets/\n`, 'utf8');
+  return 'added';
+}
+
+function reportSecretsIgnored(): void {
+  try {
+    const result = ignoreSecretsFolder();
+    console.log(chalk.gray(result === 'added' ? '   Added secrets/ to .gitignore so the key is not committed.' : '   secrets/ is already in .gitignore.'));
+  } catch (error) {
+    console.warn(chalk.yellow(`   ⚠️  Could not update .gitignore: ${(error as Error).message}. Add the line secrets/ to it before you commit.`));
+  }
+}
+
+// The config the prompts lead to. It holds no API key: this file is committed.
+export function configFromAnswers(answers: {
+  framework: GTMConfig['framework'];
+  folders: { publicDir: string; contentDir: string };
+  siteName: string;
+  siteUrl: string;
+  defaultTitle: string;
+  defaultDescription: string;
+  contentPath: string;
+  allowAIBots: boolean;
+  enableGEO: boolean;
+  analytics: GTMConfig['analytics'];
+  gscCredentialsPath?: string | null;
+}): GTMConfig {
+  const config: GTMConfig = {
+    framework: answers.framework,
+    analytics: { ...answers.analytics },
+    seo: {
+      siteName: answers.siteName,
+      siteUrl: answers.siteUrl,
+      defaultTitle: answers.defaultTitle,
+      defaultDescription: answers.defaultDescription
+    },
+    content: {
+      contentPath: answers.contentPath,
+      blogPath: `${answers.contentPath}/blog`,
+      outputPath: answers.folders.publicDir
+    },
+    robots: {
+      allowAIBots: answers.allowAIBots,
+      customRules: [],
+      sitemapUrl: `${answers.siteUrl}/sitemap.xml`
+    },
+    geo: {
+      enabled: answers.enableGEO,
+      optimizeForAI: answers.enableGEO,
+      structuredData: true
+    },
+    ai: {
+      model: 'gemini-pro',
+      assistant: 'gemini'
+    }
+  };
+
+  if (answers.gscCredentialsPath) {
+    config.analytics.gsc = {
+      credentialsPath: answers.gscCredentialsPath,
+      siteUrl: answers.siteUrl,
+      enabled: true
+    };
+  }
+  return config;
+}
+
 // An existing gtm.config.js holds someone's settings. It is replaced only on
 // purpose: with --force, or with a yes to the question when there is a
 // terminal to ask on. Returns false when init should stop.
@@ -128,13 +205,6 @@ export async function initCommand(options: InitCommandOptions = {}) {
       name: 'contentPath',
       message: 'Where is your content located?',
       default: options.contentPath || folders.contentDir
-    },
-    {
-      type: 'input',
-      name: 'googleApiKey',
-      message: 'Enter your Google Gemini API Key (optional, for AI features):',
-      default: '',
-      filter: (input: string) => input.trim()
     },
     {
       type: 'input',
@@ -257,7 +327,8 @@ export async function initCommand(options: InitCommandOptions = {}) {
         const targetPath = path.join(secretsDir, 'gsc-service-account.json');
         await fs.copy(resolvedPath, targetPath);
         gscCredentialsPath = './secrets/gsc-service-account.json';
-        console.log(chalk.green(`\n🔐 Google Search Console credentials copied to ${gscCredentialsPath} (git-ignored).`));
+        console.log(chalk.green(`\n🔐 Google Search Console credentials copied to ${gscCredentialsPath}.`));
+        reportSecretsIgnored();
       }
     } catch (error) {
       console.warn(chalk.yellow(`\n⚠️  Failed to copy GSC credentials: ${(error as Error).message}`));
@@ -296,7 +367,8 @@ export async function initCommand(options: InitCommandOptions = {}) {
         const parsed = JSON.parse(gscJson);
         await fs.writeJSON(targetPath, parsed, { spaces: 2 });
         gscCredentialsPath = './secrets/gsc-service-account.json';
-        console.log(chalk.green(`\n🔐 Google Search Console credentials saved to ${gscCredentialsPath} (git-ignored).`));
+        console.log(chalk.green(`\n🔐 Google Search Console credentials saved to ${gscCredentialsPath}.`));
+        reportSecretsIgnored();
       } catch (error) {
         console.warn(chalk.yellow(`\n⚠️  Failed to save GSC credentials: ${(error as Error).message}`));
       }
@@ -304,44 +376,19 @@ export async function initCommand(options: InitCommandOptions = {}) {
   }
 
   // Build configuration
-  const config: GTMConfig = {
+  const config = configFromAnswers({
     framework,
+    folders,
+    siteName,
+    siteUrl,
+    defaultTitle,
+    defaultDescription,
+    contentPath: generalAnswers.contentPath,
+    allowAIBots: generalAnswers.allowAIBots,
+    enableGEO: generalAnswers.enableGEO,
     analytics: analyticsConfig,
-    seo: {
-      siteName,
-      siteUrl,
-      defaultTitle,
-      defaultDescription
-    },
-    content: {
-      contentPath: generalAnswers.contentPath,
-      blogPath: `${generalAnswers.contentPath}/blog`,
-      outputPath: folders.publicDir
-    },
-    robots: {
-      allowAIBots: generalAnswers.allowAIBots,
-      customRules: [],
-      sitemapUrl: `${siteUrl}/sitemap.xml`
-    },
-    geo: {
-      enabled: generalAnswers.enableGEO,
-      optimizeForAI: generalAnswers.enableGEO,
-      structuredData: true
-    },
-    ai: {
-      apiKey: generalAnswers.googleApiKey,
-      model: 'gemini-pro',
-      assistant: 'gemini'
-    }
-  };
-
-  if (gscCredentialsPath) {
-    config.analytics.gsc = {
-      credentialsPath: gscCredentialsPath,
-      siteUrl,
-      enabled: true
-    };
-  }
+    gscCredentialsPath
+  });
 
   await applySiteMetadata({
     siteName,
@@ -402,14 +449,15 @@ export async function initCommand(options: InitCommandOptions = {}) {
       console.log(chalk.green('\n📊 Google Analytics 4 tracking verified.'));
     }
 
+    console.log(chalk.gray('\n🤖 For keyword ideas from Gemini in `analyze --keywords`, set GEMINI_API_KEY in your environment. The key is not kept in gtm.config.js, which is committed.'));
+
     if (analyticsConfig.posthog) {
       console.log(chalk.blue(`\n📈 PostHog Setup Guide:`));
       console.log(chalk.gray('https://posthog.com/docs/integrate'));
     }
 
     if (gscCredentialsPath) {
-      console.log(chalk.gray(`\n🔑 GSC credentials saved at ${gscCredentialsPath}. Configure your runtime with:`));
-      console.log(chalk.gray(`   export GSC_CREDENTIALS_FILE=${gscCredentialsPath}`));
+      console.log(chalk.gray(`\n🔑 Search Console key: ${gscCredentialsPath}. gtm.config.js points to it under analytics.gsc.credentialsPath.`));
     }
 
   } catch (error) {
