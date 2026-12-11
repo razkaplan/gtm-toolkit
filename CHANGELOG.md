@@ -32,6 +32,7 @@
 - Documentation: SEO-004 (summary) is a keyword rule too once `seo.keywords` is set. The 0.6.0 notes named only SEO-001, SEO-012 and SEO-052; that line is corrected, and `guide` and the README name all four.
 - The competitor prompt from `analyze --competitor` names the site it is run for (`seo.siteName`). It asked for "Opportunities for GTM Toolkit content to outperform" on every site.
 - The gaps prompt from `analyze --gaps` lists the competitor URLs in `reports/competitors.md`. It always said "Competitor notes: None provided" and never read the file. The three placeholder addresses in the untouched template are not listed; with no real entry, the prompt says where to add them.
+- Help text says what the commands do. `suggestions` was "AI-powered" and `analyze` "AI-driven"; both write prompts for an assistant you run yourself and call no model. The one exception is named: `analyze --keywords` asks Gemini when `GEMINI_API_KEY` is set. `suggestions --no-ai` is described as what it is: it leaves the assistant prompts out of the plan.
 
 ### Added
 - `generate --force` writes the chosen files again when they exist: `robots.txt`, `sitemap.xml`, `llms.txt`, `seo/meta-tags.json` and `reports/keywords.md`. Without the flag nothing is overwritten, as before, and the message for a skipped file names the flag. `reports/competitors.md` and `reports/target-audience.md` are notes a person writes and are never written twice.

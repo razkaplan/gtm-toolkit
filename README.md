@@ -148,6 +148,7 @@ funnel: {
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `lint` no longer reads fenced code blocks as prose.
 - `robots.customRules` is written into robots.txt.
+- Help text no longer calls `suggestions` "AI-powered" or `analyze` "AI-driven". Both write prompts for an assistant you run; only `analyze --keywords` can call a model.
 - The `analyze` prompts are about your project: the competitor prompt names your site, and the gaps prompt lists the competitors in `reports/competitors.md`.
 - Every config key `init` writes is read by a command. Four keys that nothing read are no longer written (the changelog names them); `seo.twitterHandle`, `seo.facebookAppId`, `analytics.ga4`, `analytics.posthog` and `ai.model` are now used.
 - Lint details: an info finding (SEO-040) is printed as info, the summary line says what its numbers are out of, a bare URL as link text fails SEO-014, and one or two keyword mentions in a short post no longer fail SEO-052.

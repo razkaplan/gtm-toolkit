@@ -121,7 +121,7 @@ export class KeywordsResearchTool {
     }
   }
 
-  // AI-powered keyword research helper (prompts + real data)
+  // Keyword ideas from Gemini. Returns nothing without an API key.
   async researchKeywordsWithAI(topic: string, targetAudience: string): Promise<KeywordData[]> {
     if (!this.config.aiAssistantKey) {
       console.warn('AI assistant key not provided. Using fallback keyword suggestions.');
