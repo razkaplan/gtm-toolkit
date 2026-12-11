@@ -800,6 +800,16 @@ export const PROMISES = [
     },
   },
   {
+    id: "help-claims-no-model",
+    promise: "No command's help text claims to be AI-powered; suggestions and analyze say they write prompts, and analyze names the one mode that can call a model",
+    source: 'README: "Commands", the analyze and suggestions rows',
+    check: (h) => {
+      const dir = h.project()
+      const helps = ["suggestions", "analyze", "fix", "audit", "generate", "lint"].map((c) => h.run(dir, c, "--help").stdout)
+      return helps.every((t) => t.length > 0 && !/AI[- ](powered|driven)/i.test(t)) && /calls no model/i.test(helps[0]) && /GEMINI_API_KEY/.test(helps[1])
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",

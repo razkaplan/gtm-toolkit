@@ -22,12 +22,12 @@ export function createSuggestionsCommand(): Command {
   const cmd = new Command('suggestions');
 
   cmd
-    .description('Generate AI-powered fix suggestions and execution plan')
+    .description('Write the plan fix works from: every lint finding, ranked, and one prompt per file for an assistant you run yourself. Calls no model')
     .argument('[path]', 'Content directory to analyze', 'content/')
     .option('-o, --output <file>', 'Output file for execution plan', 'fix-execution-plan.md')
-    .option('--no-ai', 'Disable AI suggestions (use SEO linting only)')
+    .option('--no-ai', 'Leave the assistant prompts out: lint findings only')
     .option('--max-per-file <number>', 'Maximum suggestions per file, most important first', '10')
-    .option('--focus <areas>', 'Focus areas (comma-separated): seo,content,structure,technical', 'seo,content,structure')
+    .option('--focus <areas>', 'Focus areas named in the assistant prompts (comma-separated): seo,content,structure,technical', 'seo,content,structure')
     .option('--format <type>', 'Output format: markdown, json', 'markdown')
     .option('--preview', 'Preview suggestions without saving to file')
     .action(async (contentPath: string, options: SuggestionsCommandOptions) => {

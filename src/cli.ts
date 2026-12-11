@@ -103,11 +103,11 @@ program
 
 program
   .command('analyze')
-  .description('Analyze content and competitors using AI-driven workflows')
-  .option('-c, --competitor <url>', 'analyze competitor site')
-  .option('-g, --gaps', 'find content gaps')
-  .option('-k, --keywords <topic>', 'research keywords for a topic')
-  .option('-o, --output <file>', 'output file for analysis results')
+  .description('Prepare prompts for an assistant you run yourself (--gaps, --competitor). Only --keywords can call a model: Gemini, when GEMINI_API_KEY is set')
+  .option('-c, --competitor <url>', 'a prompt that benchmarks a competitor page against your site')
+  .option('-g, --gaps', 'a prompt that looks for content gaps, from your post titles and reports/competitors.md')
+  .option('-k, --keywords <topic>', 'Search Console queries for the site, and keyword ideas from Gemini when GEMINI_API_KEY is set')
+  .option('-o, --output <file>', 'save the JSON to a file instead of printing it')
   .action(flagsOnly(analyzeCommand));
 
 program
