@@ -20,9 +20,12 @@ export async function auditCommand(options: AuditOptions = {}) {
   const contentPath = config?.content?.contentPath || 'content';
   const outputPath = config?.content?.outputPath || 'public';
 
+  // With no flag there is one sensible reading: audit everything.
+  const everything = options.all || (!options.content && !options.technical);
+
   try {
     // Content SEO audit
-    if (options.content || options.all) {
+    if (options.content || everything) {
       const spinner = ora('Auditing content SEO...').start();
       
       let totalFiles = 0;
@@ -40,7 +43,7 @@ export async function auditCommand(options: AuditOptions = {}) {
     }
 
     // Technical SEO audit
-    if (options.technical || options.all) {
+    if (options.technical || everything) {
       const spinner = ora('Auditing technical SEO...').start();
       
       const technicalIssues: string[] = [];
@@ -67,6 +70,7 @@ export async function auditCommand(options: AuditOptions = {}) {
 
   } catch (error) {
     console.error(chalk.red('❌ Audit failed:'), error);
+    process.exitCode = 1;
   }
 }
 

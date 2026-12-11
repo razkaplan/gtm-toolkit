@@ -9,6 +9,10 @@
 - A failed Search Console fetch no longer writes a "No keyword data available" table to `reports/keywords.md`. That file then stopped every later run from writing a real report. Nothing is written when there is no data, the reason is printed on one line, and an empty report left by an earlier version no longer blocks the next run.
 - `init` no longer replaces a `gtm.config.js` that exists. `init --yes` stops with exit code 1 and changes nothing; `--force` replaces the file on purpose. With prompts, `init` asks first, and with no terminal to ask on it stops the same way `--yes` does.
 - `init` uses the framework it detects. `--framework` defaulted to `nextjs` and beat detection, so an Astro project was told "Detected framework: nextjs" and given nextjs settings. The flag now has no default: it overrides detection only when it is passed, and the output says where the answer came from. The content and output folders come from the framework: Astro gets `src/content` and `public`. Nuxt and Astro projects used to get `dist` as the output folder, which is build output, not the folder the site serves.
+- `analyze --keywords` exits 1 when it stops for missing credentials, and when the research fails. It used to exit 0.
+- `audit` with no flag runs both audits. It used to print a heading, do nothing and exit 0.
+- `init`, `generate`, `audit` and `analyze` refuse a word where a flag was meant. `generate robots` used to run the audit, write nothing and print "Generation complete!"; it now prints `Unknown argument "robots". Did you mean --robots?` and exits 1.
+- `generate` exits 1 when a file cannot be written.
 
 ### Added
 - `generate --force` writes the chosen files again when they exist: `robots.txt`, `sitemap.xml`, `llms.txt`, `seo/meta-tags.json` and `reports/keywords.md`. Without the flag nothing is overwritten, as before, and the message for a skipped file names the flag. `reports/competitors.md` and `reports/target-audience.md` are notes a person writes and are never written twice.

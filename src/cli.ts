@@ -53,6 +53,24 @@ if (!wantsPlainOutput) {
   console.log(banner);
 }
 
+// For commands that take flags and no words. `generate robots` is a slip for
+// `generate --robots`: without this check the word is dropped and the command
+// runs as if nothing had been asked for.
+function flagsOnly<T>(action: (options: T) => void | Promise<void>) {
+  return (options: T, command: Command): void | Promise<void> => {
+    if (command.args.length === 0) {
+      return action(options);
+    }
+    const flags = command.options.map(option => option.long);
+    for (const word of command.args) {
+      const meant = flags.includes(`--${word}`) ? ` Did you mean --${word}?` : '';
+      console.error(chalk.red(`❌ Unknown argument "${word}".${meant}`));
+    }
+    console.error(chalk.gray(`   ${command.name()} takes flags only. Run \`gtm-toolkit ${command.name()} --help\` to see them.`));
+    process.exitCode = 1;
+  };
+}
+
 program
   .command('init')
   .description('Initialize GTM Toolkit in your project')
@@ -67,7 +85,7 @@ program
   .option('--posthog-key <key>', 'PostHog project API key')
   .option('--no-ai-bots', 'block AI crawlers in the generated robots.txt')
   .option('--force', 'replace a gtm.config.js that already exists')
-  .action(initCommand);
+  .action(flagsOnly(initCommand));
 
 program
   .command('generate')
@@ -79,7 +97,7 @@ program
   .option('-l, --llms', 'generate llms.txt, the site index for AI assistants')
   .option('--all', 'generate all files')
   .option('--force', 'write the chosen files again when they exist (the default never overwrites)')
-  .action(generateCommand);
+  .action(flagsOnly(generateCommand));
 
 program
   .command('analyze')
@@ -88,15 +106,15 @@ program
   .option('-g, --gaps', 'find content gaps')
   .option('-k, --keywords <topic>', 'research keywords for a topic')
   .option('-o, --output <file>', 'output file for analysis results')
-  .action(analyzeCommand);
+  .action(flagsOnly(analyzeCommand));
 
 program
   .command('audit')
   .description('Audit SEO compliance and performance')
   .option('-c, --content', 'audit content SEO')
   .option('-t, --technical', 'audit technical SEO')
-  .option('--all', 'run all audits')
-  .action(auditCommand);
+  .option('--all', 'run all audits (the default when no flag is given)')
+  .action(flagsOnly(auditCommand));
 
 program
   .command('guide')

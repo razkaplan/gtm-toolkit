@@ -665,6 +665,21 @@ export const PROMISES = [
     },
   },
   {
+    id: "honest-exit-codes",
+    promise: "A command that could not do what was asked exits 1: analyze --keywords without credentials, and a word where a flag was meant; audit with no flag runs both audits",
+    source: 'README: "Commands"',
+    check: (h) => {
+      const dir = h.project()
+      const keywords = h.run(dir, "analyze", "--keywords", "release checklist")
+      const word = h.run(dir, "generate", "robots")
+      const audit = h.run(dir, "audit")
+      return (
+        keywords.status === 1 && word.status === 1 && /--robots/.test(word.all) && !fs.existsSync(path.join(dir, "public")) &&
+        audit.status === 0 && /Content audit complete/.test(audit.all) && /Technical SEO audit complete/.test(audit.all)
+      )
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",
