@@ -1,19 +1,51 @@
 # GTM Toolkit
 
-**The first developer-native marketing automation platform** created by Raz Kaplan, bridging code and campaigns with optional AI integrations for intelligent content optimization.
+**A command-line toolkit that keeps a site's SEO rules, writing checks and generated SEO files in the repository, next to the content they apply to.** It lints markdown posts against 16 SEO rules, names AI-writing patterns by line, fixes what can be fixed mechanically, and writes robots.txt, sitemap.xml and llms.txt.
 
-👉 Available on npm: [gtm-toolkit](https://www.npmjs.com/package/gtm-toolkit)
+Available on npm: [gtm-toolkit](https://www.npmjs.com/package/gtm-toolkit)
 
 [![npm version](https://badge.fury.io/js/gtm-toolkit.svg)](https://badge.fury.io/js/gtm-toolkit)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![AI Ready](https://img.shields.io/badge/AI-Ready-blue)](https://www.gtmascode.dev/docs)
 
-*Created and maintained by [Raz Kaplan](https://www.gtmascode.dev/).* 
+*Created and maintained by [Raz Kaplan](https://www.gtmascode.dev/).*
 
-> Transform your marketing workflow with Git-based campaigns, optional AI-powered content optimization, and automated SEO compliance.
+## Quick Start
 
-## Why GTM Toolkit?
+```bash
+npm install --save-dev gtm-toolkit
+
+# Write gtm.config.js without prompts. Nothing else is changed.
+npx gtm-toolkit init --yes --site-url https://your-site.com
+
+# Check your posts against the 16 SEO rules
+npx gtm-toolkit lint content/blog
+
+# Write robots.txt, sitemap.xml, llms.txt and seo/meta-tags.json
+npx gtm-toolkit generate --all
+```
+
+`init` without `--yes` asks questions instead, and can install helper packages. Both forms replace an existing `gtm.config.js`.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `gtm-toolkit init` | Writes `gtm.config.js`, with prompts or with `--yes` and flags. |
+| `gtm-toolkit lint [paths]` | Checks markdown against the 16 SEO guard rails. Formats: console, compact, json. `--fail-on-error` exits 1. |
+| `gtm-toolkit slop [paths]` | Names AI-writing patterns by file and line. `--fail-on-hard` exits 1. |
+| `gtm-toolkit fix [path]` | Makes the mechanical fixes (`--auto`), lists the rest in a worksheet (`--worksheet`), writes your answers in (`--apply`). |
+| `gtm-toolkit suggestions [path]` | Writes the plan `fix` works from: `fix-execution-plan.md` and `.json`. |
+| `gtm-toolkit generate` | Writes `robots.txt`, `sitemap.xml`, `llms.txt` and `seo/meta-tags.json`. Never overwrites a file that exists. |
+| `gtm-toolkit audit` | Summarises lint results across content (`--content`) and checks that robots.txt and sitemap.xml exist (`--technical`). |
+| `gtm-toolkit analyze` | Prints or saves a prompt for a local assistant (`--gaps`, `--competitor <url>`). `--keywords` needs Search Console credentials or an AI API key. |
+| `gtm-toolkit guide` | The whole workflow and every rule on one screen. `--agents` prints a block for AGENTS.md. |
+| `gtm-toolkit eval` | Checks this install against the promises in this README. |
+| `gtm-toolkit skills` | Lists and installs the bundled agent skills. |
+
+Run any command with `--help` for its options.
+
+## What the toolkit gives you
 
 ### Check your install
 
@@ -111,6 +143,7 @@ funnel: {
 
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `slop` catches the patterns written without contractions.
+- `lint` no longer reads fenced code blocks as prose.
 
 ### What’s New in 0.6.0
 - **The quick start works as documented.** `lint`, `audit` and `suggestions` now read `gtm.config.js`, and a post with an unquoted `date:` no longer fails.
@@ -123,167 +156,19 @@ funnel: {
 - **Built for agents too.** `guide`, `lint --format compact`, and a `fix` that can be run twice.
 - See [CHANGELOG.md](CHANGELOG.md) for the full list.
 
-### What’s New in 0.5.3
-- **Target audience briefs**: `gtm-toolkit init` now captures personas, jobs-to-be-done, and messaging resonance, saving everything to `reports/target-audience.md` so your audits stay aligned with the humans you serve.
-- **Report scaffolding**: `gtm-toolkit generate --all` auto-creates placeholders for competitors/keywords/target audience, keeping strategy docs in sync across repos.
-- **Google Gemini Integration**: Native support for Google's Generative AI SDK (@google/generative-ai) for keyword research and content analysis.
-- **Configurable SEO Keywords**: Define your own primary and secondary keywords in `gtm.config.js`, replacing the old hardcoded defaults.
-- **Improved Init Flow**: Interactive setup now prompts for AI API keys and handles existing analytics tags more gracefully.
-- **Generative SEO insights**: When Generative Optimization is enabled, the toolkit exports AI Overview (AEO) keyword CSVs from Google Search Console, surfacing geo/AEO search terms that AI assistants are crawling.
-
-Marketing teams and developers have been working in silos for too long. GTM Toolkit brings **marketing automation into the developer workflow** with:
-
-- **Content as Code**: Version-controlled marketing content with automated validation
-- **AI-Native**: Optional prompts for local assistants (Copilot, Cursor, Claude Desktop, Gemini, etc.) to drive intelligent content optimization
-- **SEO Guard Rails**: Automated compliance checking with 16 SEO rules
-- **Developer-First**: CLI tools, Git hooks, and CI/CD integration
-- **Framework Agnostic**: Works with Next.js, Nuxt, Astro, or any custom setup
-
-## Quick Start
-
-```bash
-# Install globally
-npm install -g gtm-toolkit
-
-# Or install in your project
-npm install gtm-toolkit --save-dev
-
-# Initialize in your project
-gtm-toolkit init --framework nextjs
-
-# Generate SEO files
-gtm-toolkit generate --all
-
-# Lint your content
-gtm-toolkit lint content/blog
-```
-
-## Core Features
-
-### AI-Powered Content Optimization
-- **AI-ready integration layer** for intelligent content analysis and optimization
-- **Competitor analysis** with automated benchmarking
-- **Content gap identification** and strategy generation
-- **Keyword research** with search intent classification
-
-### Advanced SEO Engine
-- **16 SEO rules** covering frontmatter, structure, links, images and readability
-- **Real-time content scoring** with actionable suggestions
-- **Automated frontmatter validation** (title, meta, keywords, readability)
-- **Schema markup generation** for rich search results
-
-### Google Search Console Integration
-- **Performance tracking** with trend analysis
-- **Keyword ranking monitoring** and opportunity identification
-- **Indexing status monitoring** with automated alerts
-- **SEO insights generation** with data-driven recommendations
-- **AI Overview keyword export** highlighting AEO/GEO search terms so you can tailor content for generative engines
-
-### Intelligent File Generation
-- **Smart robots.txt** with AI bot controls (GPT, Claude, Gemini, Bing)
-- **Dynamic XML sitemaps** with priority scoring and image support
-- **Framework-specific optimization** for Next.js, Nuxt, Astro
-
-### Developer Experience
-- **Git hooks** for automated content validation
-- **CLI tools** with interactive prompts
-- **CI/CD integration** via GitHub Actions
-- **TypeScript support** with full type safety
-
-## Usage Examples
-
-### SEO Content Linting
-```bash
-# Lint an entire content directory and show human-readable output
-gtm-toolkit lint content/blog --format console
-
-# Emit JSON results for CI tooling and fail the build on errors
-gtm-toolkit lint "content/**/*.md" --format json --fail-on-error
-
-# Lint a single file before opening a PR
-gtm-toolkit lint content/blog/2024-01-01-launch.md
-```
-
-### AI-Powered Analysis
-These commands generate prompts you can feed into local assistants such as Copilot, Cursor, or Claude Desktop.
-```bash
-# Analyze a competitor site (optional AI prompt)
-gtm-toolkit analyze --competitor https://competitor.com --output competitor.json
-
-# Generate content gap ideas (optional AI prompt)
-gtm-toolkit analyze --gaps
-
-# Research keywords with AI assistance
-gtm-toolkit analyze --keywords "gtm as code" --output keywords.json
-```
-
-### Automated File Generation
-```bash
-# Generate robots.txt with AI bot controls
-gtm-toolkit generate --robots
-
-# Create comprehensive sitemap with images
-gtm-toolkit generate --sitemap
-
-# Generate complete SEO setup
-gtm-toolkit generate --all --framework nextjs
-```
-
-### Google Search Console Integration
-```bash
-import { GoogleSearchConsoleClient } from 'gtm-toolkit';
-
-const client = new GoogleSearchConsoleClient(credentials, 'https://yoursite.com');
-const report = await client.generateSEOInsights({ days: 30 });
-```
-
-## CLI Overview
-
-| Command | What it does |
-| --- | --- |
-| `gtm-toolkit init` | Detects your framework, scaffolds `gtm.config.js`, and optionally installs recommended dependencies. |
-| `gtm-toolkit generate` | Writes `robots.txt`, `sitemap.xml`, and other SEO scaffolding for your framework. |
-| `gtm-toolkit lint` | Runs the 16 SEO guard rails against Markdown content with console or JSON output. |
-| `gtm-toolkit analyze` | Generates competitor, gap, and keyword prompts for local AI assistants. |
-| `gtm-toolkit suggestions` | Builds an execution plan combining lint findings with prompts for local AI assistants. |
-| `gtm-toolkit fix` | Applies auto-fixable issues from a plan, optionally reviewing each change interactively (includes local-AI prompts). |
-| `gtm-toolkit audit` | Checks content files plus technical assets like `robots.txt` and `sitemap.xml`. |
-
-## Programmatic API Highlights
-
-```ts
-import {
-  lintContent,
-  summarizeLintResults,
-  generateRobots,
-  generateSitemap,
-  researchKeywords,
-  GoogleSearchConsoleClient
-} from 'gtm-toolkit';
-
-const results = lintContent(markdownString, { filename: 'post.md' });
-const { summary, score } = summarizeLintResults(results);
-
-const robotsTxt = generateRobots(config, { includeAnalytics: true });
-const sitemapXml = await generateSitemap(config, { contentPath: 'content', outputPath: 'public' });
-
-const keywordIdeas = await researchKeywords('gtm as code', 'developers');
-```
-
 ## Configuration
 
-Create a `gtm.config.js` in your project root:
+`init --yes` writes this file. Everything in it can be edited by hand.
 
 ```javascript
 module.exports = {
   framework: 'nextjs',
+  analytics: {},
   seo: {
-    siteName: 'Your Site Name',
-    siteUrl: 'https://yoursite.com',
-    defaultTitle: 'Your Default Title',
-    defaultDescription: 'Your meta description',
-    keywords: ['your', 'primary', 'keywords'], // [NEW] Custom primary keywords
-    secondaryKeywords: ['secondary', 'terms'] // [NEW] Custom secondary keywords
+    siteName: 'Your Site',
+    siteUrl: 'https://your-site.com',
+    defaultTitle: 'Your Site',
+    defaultDescription: 'Your Site website'
   },
   content: {
     contentPath: 'content',
@@ -292,235 +177,91 @@ module.exports = {
   },
   robots: {
     allowAIBots: true,
-    customRules: [
-      'User-agent: GPTBot\\nAllow: /blog/',
-      'User-agent: Claude-Web\\nAllow: /docs/'
-    ],
-    sitemapUrl: 'https://yoursite.com/sitemap.xml'
+    customRules: [],
+    sitemapUrl: 'https://your-site.com/sitemap.xml'
   },
-  ai: {
-    apiKey: process.env.GOOGLE_API_KEY, // [NEW] Use environment variable
-    assistant: 'gemini',
-    model: 'gemini-pro'
-  }
-}
+  geo: { enabled: true, optimizeForAI: true, structuredData: true }
+};
 ```
 
-## Environment Setup
+Keys you add when you want what they switch on:
 
-```bash
-# Required for AI-powered features via Google Gemini
-GOOGLE_API_KEY=your_gemini_api_key
+| Key | Effect |
+| --- | --- |
+| `seo.keywords`, `seo.secondaryKeywords` | The keyword rules run only when these are set. |
+| `content.categories` | Posts must use one of these categories. Without it, any category passes. |
+| `funnel.ctaUrl`, `funnel.ctaText`, `funnel.ctaLine` | Rule GTM-001, its automatic fix, and the call to action in llms.txt. |
+| `writing.emDashes: 'none'` | Every em dash is a hard `slop` finding. |
+| `robots.allowAIBots: false` | AI crawlers are listed as disallowed in robots.txt. |
+| `analytics.gsc`, `ai.apiKey` | One of them is needed by `analyze --keywords`. |
 
-# Optional: Local assistant token
-AI_ASSISTANT_KEY=optional_local_assistant_token
+## Use it in CI
 
-# Required for Google Search Console integration (optional)
-GOOGLE_SEARCH_CONSOLE_CREDENTIALS=path/to/credentials.json
-```
-
-## SEO Guard Rails
-
-GTM Toolkit implements proven SEO rules including:
-
-### Must-Have Frontmatter
-- ✅ **Title**: 45-70 characters with primary keyword
-- ✅ **Date**: ISO format (YYYY-MM-DD)
-- ✅ **Category**: From allowed categories
-- ✅ **Summary**: 120-160 characters (meta description)
-- ✅ **readTime**: Estimated reading time, e.g. "5 min read"
-
-### Content Structure
-- ✅ **Single H1**: From frontmatter title only
-- ✅ **Hierarchical headings**: Proper H2→H3 flow
-- ✅ **Keyword placement**: Natural primary keyword in first 100 words
-- ✅ **Internal linking**: At least one internal link
-- ✅ **Descriptive anchors**: No \"click here\" or bare URLs
-
-### Technical SEO
-- ✅ **Image alt text**: Meaningful descriptions for all images
-- ✅ **No placeholders**: No lorem ipsum, #, /todo links
-- ✅ **Valid Markdown**: No broken syntax
-- ✅ **Keyword density**: Sensible density (<2.5%)
-
-## Framework Integration
-
-### Next.js
-```bash
-gtm-toolkit init --framework nextjs
-# Generates: robots.txt, sitemap.xml, SEO components
-```
-
-### Nuxt
-```bash
-gtm-toolkit init --framework nuxt
-# Generates: nuxt.config.js SEO setup, content validation
-```
-
-### Astro
-```bash
-gtm-toolkit init --framework astro
-# Generates: Astro SEO components and content pipeline
-```
-
-### Custom Framework
-```bash
-gtm-toolkit init --framework custom
-# Generates: Generic SEO files and validation rules
-```
-
-## CI/CD Integration
-
-### GitHub Actions
 ```yaml
-name: GTM Toolkit SEO Validation
-on:
-  pull_request:
-    paths: ['content/**/*.md']
-
+name: Content checks
+on: [pull_request]
 jobs:
-  seo-validation:
+  content:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '18'
-
-      - name: Install GTM Toolkit
-        run: npm install -g gtm-toolkit
-
-      - name: Run SEO Linting
-        run: gtm-toolkit lint --changed --format github
-        env:
-          AI_ASSISTANT_KEY: ${{ secrets.AI_ASSISTANT_KEY || 'not-set' }}
+          node-version: 20
+      - run: npm ci
+      - run: npx gtm-toolkit lint content --format compact --fail-on-error
+      - run: npx gtm-toolkit slop content --format compact --fail-on-hard
 ```
 
-### Git Hooks
+Both commands exit 1 when they find something that must be fixed, and print one line per problem.
+
+## Use it from code
+
+```ts
+import { lintContent, summarizeLintResults } from 'gtm-toolkit';
+
+const results = lintContent(markdownString, { filename: '2025-01-10-launch-notes.md' });
+const { summary, score } = summarizeLintResults(results);
+```
+
+The package also exports `generateRobots`, `generateSitemap`, `researchKeywords` and `GoogleSearchConsoleClient`. Their types ship with the package.
+
+## Known limits in 0.6
+
+Found while checking the documentation against the published package. They are listed here so nobody finds them the hard way.
+
+- `generate` writes a file once. To refresh `sitemap.xml` or `llms.txt` after adding posts, delete the file and run it again.
+- `robots.txt` and `sitemap.xml` are always written to `public/`, and the sitemap always reads `content/blog`, `content/service` and `content/project`. `content.contentPath` and `content.outputPath` are honoured by `lint`, `fix` and `generate --llms`.
+- The sitemap always lists `/`, `/about`, `/services`, `/blog` and `/contact`.
+- `robots.customRules` is not yet written into robots.txt.
+- `init` replaces an existing `gtm.config.js` without asking, and `--framework` defaults to `nextjs` whatever the project is.
+- `analyze --keywords` exits 0 when it stops for lack of credentials. `audit` and `generate` always exit 0.
+- `.mdx` files are linted but fail the file-name rule (SEO-006).
+
+## Evals
+
+Three evals live in [`evals/`](evals/README.md): the promise eval (also built in as `gtm-toolkit eval`), an agent eval that measures cost with the toolkit against a marketing skill and against nothing, and a skill eval for the bundled no-ai-slop skill. Each has its method, its results and its limits written down.
+
+## Development
+
 ```bash
-# Install pre-commit hooks
-gtm-toolkit hooks install
-
-# Automatically lints content before commits
-# Prevents bad content from entering your repo
+git clone https://github.com/razkaplan/gtm-toolkit.git
+cd gtm-toolkit
+npm install
+npm test          # builds, then runs the end-to-end tests and the promise eval
 ```
 
-## Performance Tracking
-
-GTM Toolkit provides comprehensive SEO and content performance monitoring through Google Search Console integration.
-
-## Integrations
-
-### Built-in Integrations
-- ✅ **AI-Ready Integrations** - Intelligent content analysis and optimization
-- ✅ **Google Search Console** - Performance tracking, keyword research, and indexing status
-- ✅ **GitHub Actions** - CI/CD workflow integration
-
-## Testing & Validation
-
-```bash
-# Run comprehensive test suite
-npm test
-
-# Test specific functionality
-gtm-toolkit test seo-rules content/blog/
-gtm-toolkit test robots-txt public/robots.txt
-gtm-toolkit test sitemap public/sitemap.xml
-
-# Performance benchmarking
-gtm-toolkit benchmark --compare-competitors
-```
-
-## Documentation
-
-- **[Getting Started Guide](https://gtmascode.dev/docs/getting-started)**
-- **[API Reference](https://gtmascode.dev/docs/api)**
-- **[Features Overview](https://gtmascode.dev/docs/features)**
-- **[Best Practices](https://gtmascode.dev/docs/guides)**
-- **[CLI Reference](https://gtmascode.dev/docs/api/commands)**
-
-## Contributing
-
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
+Bugs and requests: [GitHub Issues](https://github.com/razkaplan/gtm-toolkit/issues).
 
 ## Attribution Requirement
 
 This project is released under the MIT License with attribution. If you use GTM Toolkit in any public project, distribution, or documentation, please include a credit linking back to [Raz Kaplan](https://www.gtmascode.dev/) or [Raz Kaplan on LinkedIn](https://www.linkedin.com/in/razkaplan/).
 
-### Development Setup
-```bash
-git clone https://github.com/razkaplan/gtm-toolkit.git
-cd gtm-toolkit
-npm install
-npm run dev
-```
-
-### Running Tests
-```bash
-npm test                # Unit tests
-npm run test:integration # Integration tests
-npm run test:e2e        # End-to-end tests
-```
-
-## Roadmap
-
-### v0.1.0 - Current Release
-- ✅ AI-ready integration layer for content optimization
-- ✅ 16 SEO rules with automated linting
-- ✅ Google Search Console integration
-- ✅ Smart robots.txt and sitemap generation
-- ✅ CLI tools with interactive prompts
-- ✅ TypeScript support and type safety
-
-### v0.5.3 - AI & Config Update
-- ✅ **Google Gemini Integration**: Replaced mock data with real AI calls
-- ✅ **Dynamic Configuration**: Removed hardcoded keywords
-- ✅ **Flexible Analysis**: Run keyword research with just an AI key (GSC optional)
-
-### Future Enhancements
-GTM Toolkit is actively developed with community input. Future enhancements will be driven by user feedback and real-world usage patterns.
-
-## Use Cases
-
-### Developer Marketing Teams
-- Automate content validation in CI/CD pipelines
-- Generate SEO-optimized documentation
-- Track technical content performance
-- Integrate marketing metrics with development workflows
-
-### Content Teams
-- Ensure consistent SEO compliance across all content
-- Automate competitor analysis and content gap identification
-- Generate data-driven content strategies
-- Review and approve content in pull requests
-
-### Growth Teams
-- Connect marketing campaigns to code deployments
-- Track feature launch performance automatically
-- Generate changelog-driven marketing content
-- Optimize conversion funnels with A/B testing
-
-## Success Stories
-
-> \"GTM Toolkit reduced our content creation time by 60% while improving our average SEO score by 40%. The AI-ready integration layer is game-changing for content optimization.\"
-> — **Leading Developer Tools Company**
-
-> \"Finally, a marketing tool that speaks developer language. Our entire go-to-market process is now in Git with automated quality gates.\"
-> — **Y Combinator Startup**
-
 ## License
 
-MIT License - see [LICENSE](LICENSE) file for details.
+MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Support
 
-- **Documentation**: [gtmascode.dev/docs](https://gtmascode.dev/docs)
-- **GitHub Issues**: [Report bugs or request features](https://github.com/razkaplan/gtm-toolkit/issues)
-- **Website**: [gtmascode.dev](https://gtmascode.dev)
-
----
-
-<div align="center">
-  <strong>Built with ❤️ for the developer marketing community</strong><br>
-  <sub>Transforming marketing from art to science, one commit at a time.</sub>
-</div>
+- Documentation: [gtmascode.dev/docs](https://www.gtmascode.dev/docs)
+- Issues: [github.com/razkaplan/gtm-toolkit/issues](https://github.com/razkaplan/gtm-toolkit/issues)
