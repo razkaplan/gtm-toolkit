@@ -39,7 +39,7 @@ npx gtm-toolkit generate --all
 | `gtm-toolkit lint [paths]` | Checks markdown against the 16 SEO guard rails. Formats: console, compact, json. `--fail-on-error` exits 1. |
 | `gtm-toolkit slop [paths]` | Names AI-writing patterns by file and line. `--fail-on-hard` exits 1. |
 | `gtm-toolkit fix [path]` | Makes the mechanical fixes (`--auto`), lists the rest in a worksheet (`--worksheet`), writes your answers in (`--apply`). |
-| `gtm-toolkit suggestions [path]` | Writes the plan `fix` works from: `fix-execution-plan.md` and `.json`. |
+| `gtm-toolkit suggestions [path]` | Writes the plan `fix` works from: `fix-execution-plan.md` and `.json`. It names only commands this CLI has and gives no time estimates. `--max-per-file <n>` keeps the n most important items for each file. |
 | `gtm-toolkit generate` | Writes `robots.txt`, `sitemap.xml`, `llms.txt` and `seo/meta-tags.json`. Leaves a file that exists alone unless you pass `--force`. |
 | `gtm-toolkit audit` | Summarises lint results across content (`--content`) and checks that robots.txt and sitemap.xml exist (`--technical`). With no flag it does both. |
 | `gtm-toolkit analyze` | Prepares a prompt for a local assistant (`--gaps`, `--competitor <url>`). `--keywords` needs Search Console credentials or an AI API key. Prints JSON and nothing else on stdout, so it can be piped; `--output <file>` saves it. |
@@ -148,6 +148,7 @@ funnel: {
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `lint` no longer reads fenced code blocks as prose.
 - `robots.customRules` is written into robots.txt.
+- `suggestions` and `fix` no longer recommend commands that do not exist or print time estimates, `--max-per-file` works, and a clean project has nothing left to review.
 - `analyze` prints only JSON on stdout, and `--output` works with `--gaps` and `--keywords` as well as `--competitor`.
 - Exit codes: `analyze --keywords` without credentials, a `generate` that cannot write, and a word where a flag was meant all exit 1. `audit` with no flag runs both audits.
 - `init` uses the framework it detects. `--framework` used to default to `nextjs` and win.

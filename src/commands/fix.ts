@@ -84,6 +84,11 @@ async function runFixes(contentPath: string, options: FixCommandOptions, fixCont
       executionPlan = await generateNewExecutionPlan(contentPath);
     }
 
+    if (executionPlan.fixes.length === 0) {
+      console.log(chalk.green('✅ Nothing to fix: no file has a problem.'));
+      return;
+    }
+
     // Display execution plan summary
     displayExecutionSummary(executionPlan);
 
@@ -224,8 +229,9 @@ function displayExecutionSummary(plan: ExecutionPlan): void {
   console.log('─'.repeat(50));
   console.log(chalk.green(`✅ Auto-fixable: ${plan.summary.autoFixableIssues}`));
   console.log(chalk.yellow(`👨‍💻 Manual review: ${plan.summary.manualReviewIssues}`));
-  console.log(chalk.blue(`⏱️  Total time: ${plan.summary.estimatedTotalTime}`));
-  console.log(chalk.gray('\n🧠 Manual fixes include ready-made prompts for local assistants (Copilot, Cursor, Claude Desktop, Gemini, etc.). Paste them into your tooling to speed up rewrites.'));
+  if (plan.fixes.some(fix => fix.id.startsWith('ai-guidance-'))) {
+    console.log(chalk.gray('\n🧠 The manual items include one prompt per file for a local assistant (Copilot, Cursor, Claude Desktop).'));
+  }
 }
 
 function filterFixes(fixes: FixSuggestion[], criteria: {
@@ -465,7 +471,6 @@ async function generatePostExecutionReport(results: FixExecutionResult, original
 
 - **Auto-fixable Issues in Plan:** ${originalPlan.summary.autoFixableIssues}
 - **Manual Review Issues in Plan:** ${originalPlan.summary.manualReviewIssues}
-- **Estimated Total Time:** ${originalPlan.summary.estimatedTotalTime}
 
 ## Applied Fixes
 
