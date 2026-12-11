@@ -120,7 +120,7 @@ node evals/skill/report.mjs
 | Numbers invented | 0 | 0 | 0 |
 | Cost per session | $0.083 | $0.124 | $0.134 |
 | Tokens per session | 148k | 193k | 181k |
-| Skill text shipped | none | 14,067 characters | 10,289, of which 5,700 always load |
+| Skill text shipped | none | 14,067 characters | 10,289, of which 5,826 always load |
 
 ### What this shows
 

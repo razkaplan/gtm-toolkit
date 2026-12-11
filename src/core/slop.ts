@@ -69,7 +69,7 @@ interface Pattern {
 
 const PATTERNS: Pattern[] = [
   { name: 'binary contrast', severity: 'hard', fix: 'state the second half directly and drop the negation',
-    regex: /\b(?:it'?s|this is|that'?s|they'?re)\s+not\s+(?:just\s+)?[^.;!?]{2,45}[,.]\s*(?:it'?s|but|they'?re)\b/gi },
+    regex: /\b(?:it'?s|it is|this is|that'?s|that is|they'?re|they are)\s+not\s+(?:just\s+)?[^.;!?]{2,45}[,.]\s*(?:it'?s|it is|but|they'?re|they are)\b/gi },
   { name: 'binary contrast', severity: 'hard', fix: 'say what it is, without the setup',
     regex: /\bthe\s+(?:question|problem|issue|point)\s+is\s?n'?t\b/gi },
   { name: 'binary contrast', severity: 'hard', fix: 'state the point once, plainly',
@@ -77,9 +77,9 @@ const PATTERNS: Pattern[] = [
   { name: 'negative listing', severity: 'hard', fix: 'say what it is',
     regex: /\bnot\s+an?\s+[^.;!?]{1,30}\.\s+not\s+an?\s+/gi },
   { name: 'throat-clearing opener', severity: 'hard', fix: 'cut it and state the point',
-    regex: /\b(?:here'?s the thing|here'?s what i mean|let me be clear|i'?ll be honest|the uncomfortable truth is|let'?s be honest|let'?s unpack)\b/gi },
+    regex: /\b(?:here(?:'?s| is) the thing|here(?:'?s| is) what i mean|let me be clear|i(?:'?ll| will) be honest|the uncomfortable truth is|let(?:'?s| us) be honest|let(?:'?s| us) unpack)\b/gi },
   { name: 'faux-insight setup', severity: 'hard', fix: 'cut the setup and let the claim stand alone',
-    regex: /\b(?:what (?:most|so many) people get wrong|here'?s what nobody tells you|what nobody tells you|the part (?:everyone|most people) miss(?:es)?|this is the part most people skip|nobody talks about)\b/gi },
+    regex: /\b(?:what (?:most|so many) people get wrong|here(?:'?s| is) what nobody tells you|what nobody tells you|the part (?:everyone|most people) miss(?:es)?|this is the part most people skip|nobody talks about)\b/gi },
   { name: 'superficial analysis', severity: 'hard', fix: 'replace with the concrete consequence for the reader',
     regex: /,\s+(?:highlighting|underscoring|reflecting|showcasing|demonstrating|signaling|signalling|emphasizing|symbolizing)\b/gi },
   { name: 'importance puffery', severity: 'hard', fix: 'state the fact and let the reader judge whether it matters',
