@@ -787,6 +787,19 @@ export const PROMISES = [
     },
   },
   {
+    id: "gaps-reads-competitors",
+    promise: "The gaps prompt is built from the project's post titles and the competitor URLs in reports/competitors.md, and the competitor prompt names the project's site",
+    source: 'README: "Commands", the analyze row',
+    check: (h) => {
+      const dir = h.project()
+      fs.mkdirSync(path.join(dir, "reports"))
+      fs.writeFileSync(path.join(dir, "reports", "competitors.md"), "- https://rival.test\n- https://competitor-one.com\n")
+      const gaps = JSON.parse(h.run(dir, "analyze", "--gaps").stdout).prompt
+      const competitor = JSON.parse(h.run(dir, "analyze", "--competitor", "https://rival.test").stdout).prompt
+      return /- https:\/\/rival\.test/.test(gaps) && !/competitor-one/.test(gaps) && /A Release Checklist/.test(gaps) && /Acme Docs/.test(competitor) && !/GTM Toolkit/.test(competitor)
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",

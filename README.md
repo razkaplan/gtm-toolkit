@@ -42,7 +42,7 @@ npx gtm-toolkit generate --all
 | `gtm-toolkit suggestions [path]` | Writes the plan `fix` works from: `fix-execution-plan.md` and `.json`. It names only commands this CLI has and gives no time estimates. `--max-per-file <n>` keeps the n most important items for each file. |
 | `gtm-toolkit generate` | Writes `robots.txt`, `sitemap.xml`, `llms.txt` and `seo/meta-tags.json`. Leaves a file that exists alone unless you pass `--force`. |
 | `gtm-toolkit audit` | Summarises lint results across content (`--content`) and checks that robots.txt and sitemap.xml exist (`--technical`). With no flag it does both. |
-| `gtm-toolkit analyze` | Prepares a prompt for a local assistant (`--gaps`, `--competitor <url>`). `--keywords` needs Search Console credentials or an AI API key. Prints JSON and nothing else on stdout, so it can be piped; `--output <file>` saves it. |
+| `gtm-toolkit analyze` | Prepares a prompt for a local assistant (`--gaps`, `--competitor <url>`). The gaps prompt is built from your post titles and the competitor URLs you list in `reports/competitors.md`. `--keywords` needs Search Console credentials or an AI API key. Prints JSON and nothing else on stdout, so it can be piped; `--output <file>` saves it. |
 | `gtm-toolkit guide` | The whole workflow and every rule on one screen. `--agents` prints a block for AGENTS.md. |
 | `gtm-toolkit eval` | Checks this install against the promises in this README. |
 | `gtm-toolkit skills` | Lists and installs the bundled agent skills. |
@@ -148,6 +148,7 @@ funnel: {
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `lint` no longer reads fenced code blocks as prose.
 - `robots.customRules` is written into robots.txt.
+- The `analyze` prompts are about your project: the competitor prompt names your site, and the gaps prompt lists the competitors in `reports/competitors.md`.
 - Every config key `init` writes is read by a command. Four keys that nothing read are no longer written (the changelog names them); `seo.twitterHandle`, `seo.facebookAppId`, `analytics.ga4`, `analytics.posthog` and `ai.model` are now used.
 - Lint details: an info finding (SEO-040) is printed as info, the summary line says what its numbers are out of, a bare URL as link text fails SEO-014, and one or two keyword mentions in a short post no longer fail SEO-052.
 - `generate` stops without a `gtm.config.js`. It used to write files for `https://example.com`.
