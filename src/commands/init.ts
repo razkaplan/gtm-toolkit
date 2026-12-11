@@ -21,12 +21,45 @@ interface InitCommandOptions {
   ga4Id?: string;
   posthogKey?: string;
   aiBots?: boolean;
+  // Replace a gtm.config.js that exists.
+  force?: boolean;
+}
+
+// An existing gtm.config.js holds someone's settings. It is replaced only on
+// purpose: with --force, or with a yes to the question when there is a
+// terminal to ask on. Returns false when init should stop.
+async function mayWriteConfig(options: InitCommandOptions): Promise<boolean> {
+  if (options.force || !fs.existsSync(path.resolve('gtm.config.js'))) {
+    return true;
+  }
+  if (options.yes || !process.stdin.isTTY) {
+    console.error(chalk.red('❌ gtm.config.js already exists. Nothing was changed.'));
+    console.error(chalk.gray('   Edit the file by hand, or pass --force to replace it.'));
+    process.exitCode = 1;
+    return false;
+  }
+  const { replace } = await inquirer.prompt([
+    {
+      type: 'confirm',
+      name: 'replace',
+      message: 'gtm.config.js already exists. Replace it with a new one?',
+      default: false
+    }
+  ]);
+  if (!replace) {
+    console.log(chalk.gray('gtm.config.js was left as it is.'));
+  }
+  return Boolean(replace);
 }
 
 type AnalyticsSelection = Array<'ga4' | 'posthog'>;
 
 export async function initCommand(options: InitCommandOptions = {}) {
   console.log(chalk.blue('\n🚀 Initializing GTM Toolkit...\n'));
+
+  if (!await mayWriteConfig(options)) {
+    return;
+  }
 
   // Detect current framework
   const detectedFramework = detectFramework();

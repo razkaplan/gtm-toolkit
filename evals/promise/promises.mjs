@@ -633,6 +633,19 @@ export const PROMISES = [
     },
   },
   {
+    id: "init-keeps-existing-config",
+    promise: "init does not replace a gtm.config.js that exists: --yes stops with exit code 1 unless --force is passed",
+    source: 'README: "Quick Start"',
+    check: (h) => {
+      const dir = h.project()
+      const before = h.read(dir, "gtm.config.js")
+      const refused = h.run(dir, "init", "--yes", "--skip-install", "--site-url", "https://other.test")
+      const kept = h.read(dir, "gtm.config.js") === before
+      const forced = h.run(dir, "init", "--yes", "--force", "--skip-install", "--site-url", "https://other.test")
+      return refused.status === 1 && kept && /--force/.test(refused.all) && forced.status === 0 && h.read(dir, "gtm.config.js").includes("https://other.test")
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",
