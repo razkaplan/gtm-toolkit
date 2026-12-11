@@ -1,0 +1,255 @@
+{
+  "label": "0.6.1",
+  "version": "0.6.1",
+  "kept": 41,
+  "total": 41,
+  "score": 100,
+  "results": [
+    {
+      "id": "setup-without-terminal",
+      "promise": "A project can be set up in CI or by a script, with no prompts",
+      "source": "README: \"Developer-First: CLI tools, Git hooks, and CI/CD integration\"",
+      "pass": true
+    },
+    {
+      "id": "lint-uses-config",
+      "promise": "lint uses the keywords in gtm.config.js",
+      "source": "README: \"Configurable SEO Keywords: Define your own primary and secondary keywords in gtm.config.js\"",
+      "pass": true
+    },
+    {
+      "id": "valid-post-passes",
+      "promise": "A post that follows the documented frontmatter has no errors",
+      "source": "Docs quick start, step 3",
+      "pass": true
+    },
+    {
+      "id": "unquoted-date",
+      "promise": "date: 2024-12-25, written without quotes, is a valid date",
+      "source": "Docs quick start, frontmatter template",
+      "pass": true
+    },
+    {
+      "id": "catches-short-title",
+      "promise": "lint flags a title that is too short",
+      "source": "README: \"Automated compliance checking\"",
+      "pass": true
+    },
+    {
+      "id": "catches-missing-alt",
+      "promise": "lint flags an image with no alt text",
+      "source": "README: SEO rules, \"Images have meaningful alt text\"",
+      "pass": true
+    },
+    {
+      "id": "catches-placeholder",
+      "promise": "lint flags placeholder text left in a post",
+      "source": "README: SEO rules, \"No placeholder links or lorem ipsum\"",
+      "pass": true
+    },
+    {
+      "id": "catches-no-internal-link",
+      "promise": "lint flags a post with no internal link",
+      "source": "README: SEO rules, \"At least one internal link\"",
+      "pass": true
+    },
+    {
+      "id": "image-is-not-a-link",
+      "promise": "An image is not counted as an internal link",
+      "source": "README: SEO rules, \"At least one internal link\"",
+      "pass": true
+    },
+    {
+      "id": "json-is-json",
+      "promise": "--format json prints JSON that a program can parse as is",
+      "source": "README: \"console or JSON output\"",
+      "pass": true
+    },
+    {
+      "id": "compact-output",
+      "promise": "--format compact prints one line per problem, nothing for a clean file, and one summary line",
+      "source": "README: \"Working with a coding agent\"",
+      "pass": true
+    },
+    {
+      "id": "guide-command",
+      "promise": "gtm-toolkit guide prints a short working guide: the check and fix loop, every rule, and which rules fix themselves",
+      "source": "README: \"Working with a coding agent\"",
+      "pass": true
+    },
+    {
+      "id": "fix-is-rerunnable",
+      "promise": "fix can be run again after it has fixed things, with or without a plan on disk, and reports nothing left to do",
+      "source": "README: \"Working with a coding agent\"",
+      "pass": true
+    },
+    {
+      "id": "exit-codes",
+      "promise": "--fail-on-error exits 1 when a post has an error and 0 when none does",
+      "source": "Docs: CI usage",
+      "pass": true
+    },
+    {
+      "id": "rule-count-is-true",
+      "promise": "The number of rules the README states is the number of rules that run",
+      "source": "README, feature list",
+      "pass": true
+    },
+    {
+      "id": "robots-from-config",
+      "promise": "robots.txt carries the sitemap address from the config",
+      "source": "README: \"Smart robots.txt\"",
+      "pass": true
+    },
+    {
+      "id": "robots-ai-switch",
+      "promise": "allowAIBots: false blocks AI crawlers, true lets them in",
+      "source": "README: \"robots.txt with AI bot controls\"",
+      "pass": true
+    },
+    {
+      "id": "robots-current-crawlers",
+      "promise": "The AI crawler controls cover the crawlers in use today: GPTBot, ClaudeBot, Google-Extended, PerplexityBot",
+      "source": "README: \"AI bot controls (GPT, Claude, Gemini, Bing)\"",
+      "pass": true
+    },
+    {
+      "id": "robots-well-formed",
+      "promise": "robots.txt has one group per crawler",
+      "source": "Implied by generating a robots.txt at all",
+      "pass": true
+    },
+    {
+      "id": "sitemap-lists-posts",
+      "promise": "sitemap.xml lists every post under the site's own domain",
+      "source": "Docs quick start: \"Builds public/sitemap.xml from static routes + markdown content\"",
+      "pass": true
+    },
+    {
+      "id": "sitemap-urls-exist",
+      "promise": "A post's address in the sitemap is the address the post is served at: its slug, or its file name",
+      "source": "Implied: a sitemap of addresses that do not exist is harmful",
+      "pass": true
+    },
+    {
+      "id": "never-overwrites",
+      "promise": "generate does not overwrite a robots.txt or sitemap.xml that already exists",
+      "source": "CLI output: \"Skipping to avoid overriding\"",
+      "pass": true
+    },
+    {
+      "id": "meta-template-written",
+      "promise": "generate --meta writes the template it reports",
+      "source": "Docs quick start: \"Adds a meta tags template when --meta is passed\"",
+      "pass": true
+    },
+    {
+      "id": "audit-agrees-with-lint",
+      "promise": "audit and lint report the same number of issues for the same content",
+      "source": "Both describe themselves as running the SEO rules",
+      "pass": true
+    },
+    {
+      "id": "suggestions-writes-plan",
+      "promise": "suggestions writes a plan to fix-execution-plan.md",
+      "source": "CLI help",
+      "pass": true
+    },
+    {
+      "id": "dry-run-is-dry",
+      "promise": "fix --dry-run changes no file",
+      "source": "CLI help",
+      "pass": true
+    },
+    {
+      "id": "fix-applies-fixes",
+      "promise": "suggestions followed by fix repairs what it calls auto-fixable",
+      "source": "README: \"fix: Apply fixes\"",
+      "pass": true
+    },
+    {
+      "id": "fix-reports-failures",
+      "promise": "fix says so, and exits non-zero, when it could not apply a fix",
+      "source": "Implied by a command that reports results",
+      "pass": true
+    },
+    {
+      "id": "gap-prompt-knows-content",
+      "promise": "analyze --gaps builds its prompt from the content you already have",
+      "source": "CLI: \"Identify opportunities across your own content footprint\"",
+      "pass": true
+    },
+    {
+      "id": "cta-rule",
+      "promise": "With a call to action configured, lint flags every post that does not link to it, and stays silent when none is configured",
+      "source": "README: \"Funnel: every post leads somewhere\"",
+      "pass": true
+    },
+    {
+      "id": "cta-autofix",
+      "promise": "With a call-to-action line configured, fix --auto adds it to posts that lack it, once",
+      "source": "README: \"Funnel: every post leads somewhere\"",
+      "pass": true
+    },
+    {
+      "id": "llms-txt",
+      "promise": "generate --llms writes llms.txt: the site, each post with its address, date and summary, and the call to action",
+      "source": "README: \"Funnel: be readable by AI assistants\"",
+      "pass": true
+    },
+    {
+      "id": "worksheet-lists-the-writing",
+      "promise": "fix --auto --worksheet makes the mechanical fixes and writes a worksheet with one entry for each thing that needs words, with the current text",
+      "source": "README: \"Working with a coding agent\"",
+      "pass": true
+    },
+    {
+      "id": "worksheet-apply",
+      "promise": "fix --apply writes the filled-in worksheet into the posts; an answer that still breaks its rule is not written and stays in the worksheet with the reason",
+      "source": "README: \"Working with a coding agent\"",
+      "pass": true
+    },
+    {
+      "id": "guide-for-agents",
+      "promise": "guide --agents prints a short block for a project's agent instructions (AGENTS.md, CLAUDE.md): the check, the worksheet loop, and where the rules are",
+      "source": "README: \"Working with a coding agent\"",
+      "pass": true
+    },
+    {
+      "id": "slop-finds-patterns",
+      "promise": "gtm-toolkit slop names each AI-writing pattern it finds, with the file, the line and a fix, and --fail-on-hard exits 1",
+      "source": "README: \"Catch AI slop before it ships\"",
+      "pass": true
+    },
+    {
+      "id": "slop-leaves-good-writing",
+      "promise": "slop reports nothing hard in plain writing, and does not read code blocks, inline code or quoted text",
+      "source": "README: \"Catch AI slop before it ships\"",
+      "pass": true
+    },
+    {
+      "id": "eval-built-in",
+      "promise": "gtm-toolkit eval checks the installed copy against the promises in this README and prints the score; it exits 1 when one is broken",
+      "source": "README: \"Check your install\"",
+      "pass": true
+    },
+    {
+      "id": "skill-installs",
+      "promise": "skills add no-ai-slop copies the bundled skill into the project's .claude/skills, and never replaces a copy someone has edited unless told to",
+      "source": "README: \"The no-ai-slop skill\"",
+      "pass": true
+    },
+    {
+      "id": "no-runtime-noise",
+      "promise": "Commands print no Node deprecation warnings",
+      "source": "Implied: output a script or an agent reads should carry only the result",
+      "pass": true
+    },
+    {
+      "id": "no-stack-traces",
+      "promise": "Normal use prints no stack trace",
+      "source": "Implied",
+      "pass": true
+    }
+  ]
+}

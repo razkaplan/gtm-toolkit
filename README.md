@@ -107,6 +107,11 @@ funnel: {
 
 `gtm-toolkit generate --llms` writes `llms.txt`: your site's name and description, every post with its address, date and summary, and your call to action. Assistants read a page like this before deciding what to cite.
 
+### What’s New in 0.6.1
+
+- `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
+- `slop` catches the patterns written without contractions.
+
 ### What’s New in 0.6.0
 - **The quick start works as documented.** `lint`, `audit` and `suggestions` now read `gtm.config.js`, and a post with an unquoted `date:` no longer fails.
 - **Rules that fit your site.** Categories are free unless you list them in `content.categories`. Keyword rules are skipped until you set `seo.keywords`.

@@ -100,3 +100,19 @@ test("the toolkit's own README passes its own check", () => {
   const hard = findSlop(fs.readFileSync(path.join(root, "README.md"), "utf8")).filter((f) => f.severity === "hard")
   assert.deepEqual(hard.map((f) => `${f.line} ${f.pattern} ${f.match}`), [])
 })
+
+test("quoted words and link text are someone else's words", () => {
+  // Found on real posts: a book title inside a link, and a word inside a direct quotation.
+  const clean = [
+    "In [The Work of Art in the Age of Mechanical Reproduction](https://a.test/book), Benjamin looked at copies.",
+    "As one agency puts it, GTM is now \u201Ca continuous, multifaceted engine,\u201D not a single event.",
+    'She called the release "a game changer" and moved on.',
+  ]
+  for (const sentence of clean) assert.deepEqual(findSlop(sentence).filter((f) => f.severity === "hard"), [], sentence)
+  // The writer's own words around a quotation or a link are still read.
+  assert.ok(names('We leverage what she called "a game changer".').includes("banned word/hard"))
+  assert.ok(names("We leverage [the docs](/docs) daily.").includes("banned word/hard"))
+  // A link's address is still checked for a chatbot's tracking tag, and a placeholder is not a link.
+  assert.ok(names("See [the post](https://a.test/p?utm_source=chatgpt.com).").includes("chatbot tracking link/hard"))
+  assert.ok(names("Written by [Your Name] on launch day.").includes("placeholder left in/hard"))
+})

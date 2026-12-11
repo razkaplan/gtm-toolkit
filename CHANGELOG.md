@@ -1,4 +1,10 @@
 
+## [0.6.1] - 2026-12-11
+
+### Fixed
+- `slop` no longer reads link text or words inside double quotation marks. Both are someone else's wording: a book title in a link ("The Work of Art in the Age of Mechanical Reproduction") and a word inside a direct quotation were reported as the writer's slop. Found by running 0.6.0 over 28 real posts.
+- `slop` catches the patterns written without contractions ("Here is the thing", "It is not X. It is Y.").
+
 ## [0.6.0] - 2026-12-10
 
 ### Added
