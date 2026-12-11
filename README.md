@@ -148,6 +148,7 @@ funnel: {
 - `slop` no longer reads link text or words inside double quotation marks: both are someone else's wording.
 - `lint` no longer reads fenced code blocks as prose.
 - `robots.customRules` is written into robots.txt.
+- `robots.allowAIBots: false` closes only the AI crawlers. It used to drop the Googlebot, bingbot and social crawler groups too.
 - `sitemap.xml` lists the home page, your posts and the pages you name in `sitemap.pages`. It used to list `/about`, `/services`, `/blog` and `/contact` for every site.
 - `init` adds `secrets/` to `.gitignore` when it stores a Search Console key there, and no longer writes a Gemini API key into `gtm.config.js`: set `GEMINI_API_KEY`.
 - `.mdx` posts pass the file-name rule (SEO-006).
@@ -209,7 +210,7 @@ Keys you add when you want what they switch on:
 | `writing.emDashes: 'none'` | Every em dash is a hard `slop` finding. |
 | `sitemap.pages` | Pages to list in sitemap.xml besides the home page and the posts, such as `['/about', '/pricing']`. Nothing else is guessed. |
 | `robots.customRules` | Lines added to robots.txt, such as `'Disallow: /drafts/'`. A line before any `User-agent:` line joins the group for every crawler. A `User-agent:` line starts a group, and replaces the generated group for that crawler. |
-| `robots.allowAIBots: false` | AI crawlers are listed as disallowed in robots.txt. |
+| `robots.allowAIBots: false` | AI crawlers are listed as disallowed in robots.txt. Search and social crawlers (Googlebot, bingbot, facebookexternalhit, Twitterbot) keep their groups. |
 | `analytics.gsc` | Search Console credentials, by file path. `analyze --keywords` needs this or a Gemini API key. |
 
 Secrets stay out of `gtm.config.js`, which is committed with the project:

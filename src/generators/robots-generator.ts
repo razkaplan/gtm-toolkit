@@ -140,9 +140,9 @@ export class RobotsGenerator {
           : { userAgent, disallow: ['/'] }
       );
     }
-    if (aiBotsConfig.allowAIBots) {
-      rules.push(...this.generateAIBotRules(aiBotsConfig));
-    }
+    // Search and social crawlers. They are not AI crawlers, so allowAIBots
+    // does not decide whether they get a group.
+    rules.push(...this.generateSearchBotRules(aiBotsConfig));
 
     // Add default rule for remaining bots
     rules.push(defaultRule);
@@ -187,8 +187,8 @@ export class RobotsGenerator {
     return robotsContent;
   }
 
-  // Generate AI bot specific rules
-  private generateAIBotRules(config: AIBotConfig): RobotRule[] {
+  // Groups for the search engines and the social link previewers
+  private generateSearchBotRules(config: AIBotConfig): RobotRule[] {
     const rules: RobotRule[] = [];
     
     // Google bots (always important for SEO)

@@ -45,3 +45,16 @@ test("no custom rules, no change", () => {
   assert.equal(group(robotsFor([]), "*").length, 1)
   assert.doesNotMatch(robotsFor([]), /BadBot/)
 })
+
+// Written after the 2026-12-11 documentation audit: allowAIBots: false also
+// dropped the groups for Googlebot, bingbot and the social crawlers.
+test("closing the door on AI crawlers leaves search and social crawlers their groups", () => {
+  const open = robotsFor([], { allowAIBots: true })
+  const closed = robotsFor([], { allowAIBots: false })
+  for (const agent of ["Googlebot", "Googlebot-Image", "bingbot", "facebookexternalhit", "Twitterbot"]) {
+    assert.deepEqual(group(closed, agent), group(open, agent), `${agent} has the same group either way`)
+    assert.equal(group(closed, agent).length, 1, agent)
+  }
+  assert.deepEqual(group(closed, "GPTBot"), ["User-agent: GPTBot\nDisallow: /"])
+  assert.deepEqual(group(closed, "Google-Extended"), ["User-agent: Google-Extended\nDisallow: /"], "Google's AI training crawler is closed; its search crawler is not")
+})

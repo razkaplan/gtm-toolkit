@@ -742,6 +742,17 @@ export const PROMISES = [
     },
   },
   {
+    id: "ai-bots-off-keeps-search",
+    promise: "robots.allowAIBots: false disallows the AI crawlers and leaves the search and social crawlers their groups",
+    source: 'README: "Configuration", the robots.allowAIBots row',
+    check: (h) => {
+      const dir = h.project({ ...CONFIG, robots: { ...CONFIG.robots, allowAIBots: false } })
+      h.run(dir, "generate", "--robots")
+      const robots = h.read(dir, "public", "robots.txt")
+      return /User-agent: GPTBot\nDisallow: \/\n/.test(robots) && /User-agent: Googlebot\nAllow: \/\n/.test(robots) && /User-agent: bingbot\nAllow: \/\n/.test(robots) && /User-agent: Twitterbot\n/.test(robots)
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",
