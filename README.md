@@ -34,7 +34,7 @@ gtm-toolkit guide --agents >> AGENTS.md
 
 Some problems need words: a title that is too short needs a better title. The worksheet lists each of those with the text as it is now and an empty `replacement`. You or your agent write the words, and the toolkit finds the place, makes the edit and checks the answer against the same rule. An answer that still breaks its rule is not written; it stays in the worksheet with the reason.
 
-`evals/` holds two evals: one that checks every promise in this README against the CLI, and one that gives the same content task to an agent with the toolkit, with a marketing skill, and with neither, and records tokens, cost and accuracy.
+`evals/` holds two evals. One checks every promise in this README against the CLI. The other gives the same content job to an agent with the toolkit, with a marketing skill, and with neither. On a 30-post blog the agent with the toolkit fixed everything for $0.109 a session, against $0.172 with the skill and $0.145 with neither; on 120 posts, $0.148 against $0.286 and $0.255. The method, every run and the limits are in [evals/README.md](evals/README.md).
 
 ### Funnel: every post leads somewhere
 
