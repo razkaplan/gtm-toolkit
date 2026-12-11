@@ -561,6 +561,30 @@ export const PROMISES = [
     },
   },
   {
+    id: "skill-installs",
+    promise: "skills add no-ai-slop copies the bundled skill into the project's .claude/skills, and never replaces a copy someone has edited unless told to",
+    source: 'README: "The no-ai-slop skill"',
+    check: (h) => {
+      const dir = h.project()
+      const first = h.run(dir, "skills", "add", "no-ai-slop")
+      const skill = path.join(dir, ".claude", "skills", "no-ai-slop")
+      const files = fs.existsSync(skill) ? fs.readdirSync(skill).sort() : []
+      const again = h.run(dir, "skills", "add", "no-ai-slop")
+      fs.appendFileSync(path.join(skill, "SKILL.md"), "\nMy own rule.\n")
+      const refused = h.run(dir, "skills", "add", "no-ai-slop")
+      const kept = h.read(dir, ".claude", "skills", "no-ai-slop", "SKILL.md").includes("My own rule.")
+      const forced = h.run(dir, "skills", "add", "no-ai-slop", "--force")
+      return (
+        first.status === 0 && JSON.stringify(files) === JSON.stringify(["SKILL.md", "eval.md", "patterns.md"]) &&
+        /^name: no-ai-slop$/m.test(h.read(dir, ".claude", "skills", "no-ai-slop", "SKILL.md")) &&
+        again.status === 0 && /up to date/.test(again.stdout) &&
+        refused.status === 1 && kept &&
+        forced.status === 0 && !h.read(dir, ".claude", "skills", "no-ai-slop", "SKILL.md").includes("My own rule.") &&
+        /no-ai-slop/.test(h.run(dir, "skills", "list").stdout) && h.run(dir, "skills", "add", "nope").status === 1
+      )
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",

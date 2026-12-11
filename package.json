@@ -74,6 +74,7 @@
   "files": [
     "dist/",
     "templates/",
+    "skills/",
     "evals/promise/promises.mjs",
     "evals/promise/run.mjs",
     "README.md",

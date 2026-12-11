@@ -66,6 +66,27 @@ content/blog/2025-01-10-launch-notes.md:14: assistant residue (hard): "I hope th
 
 The word lists and most patterns are adapted from Peter Yang's [no-ai-slop](https://github.com/petergyang/no-ai-slop) skill (MIT). See `THIRD_PARTY_NOTICES.md`.
 
+### The no-ai-slop skill
+
+An agent skill that edits a draft until it stops reading as AI-generated, and keeps the writer's facts and voice. It runs `gtm-toolkit slop` to find the patterns and again to check its own edit.
+
+```bash
+gtm-toolkit skills add no-ai-slop            # this project: .claude/skills/no-ai-slop
+gtm-toolkit skills add no-ai-slop --global   # every project: ~/.claude/skills/no-ai-slop
+```
+
+It never replaces a copy you have edited unless you pass `--force`.
+
+The skill is adapted from Peter Yang's [no-ai-slop](https://github.com/petergyang/no-ai-slop) (MIT). What this version changes:
+
+- The agent finds patterns with the checker and verifies its edit with the checker, in place of grading itself against a list of questions.
+- The word lists live in the tool, so the skill loads 40% of the text.
+- It covers tells the original does not: text written to whoever asked for the draft, unfilled placeholders, chatbot tracking links, claims that a subject shaped a wider conversation.
+- It says what must not be touched: numbers, names, quotations, links, code, and the writer's own rough sentences.
+- It edits files in place and reports in five lines.
+
+How it compares with the original and with no skill is measured in [evals/README.md](evals/README.md).
+
 ### Funnel: every post leads somewhere
 
 Content that ranks and sends the reader nowhere is half a funnel. Tell the toolkit where posts should lead:
