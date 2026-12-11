@@ -646,6 +646,25 @@ export const PROMISES = [
     },
   },
   {
+    id: "init-detects-framework",
+    promise: "init reads the framework from package.json and uses its content and public folders; --framework overrides it",
+    source: 'README: "Quick Start"',
+    check: (h) => {
+      const config = (dir) => JSON.parse(h.read(dir, "gtm.config.js").replace(/^module\.exports = /, "").replace(/;\s*$/, ""))
+      const astro = () => {
+        const dir = h.project(null)
+        fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "site", dependencies: { astro: "^5.0.0" } }))
+        return dir
+      }
+      const detected = astro()
+      const r = h.run(detected, "init", "--yes", "--skip-install", "--site-url", "https://acme.test")
+      const overridden = astro()
+      h.run(overridden, "init", "--yes", "--skip-install", "--site-url", "https://acme.test", "--framework", "nuxt")
+      const c = config(detected)
+      return r.status === 0 && /Detected framework: astro/.test(r.all) && c.framework === "astro" && c.content.contentPath === "src/content" && c.content.outputPath === "public" && config(overridden).framework === "nuxt"
+    },
+  },
+  {
     id: "no-runtime-noise",
     promise: "Commands print no Node deprecation warnings",
     source: "Implied: output a script or an agent reads should carry only the result",

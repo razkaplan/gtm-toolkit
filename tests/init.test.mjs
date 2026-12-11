@@ -78,3 +78,51 @@ test("init with prompts and no terminal to answer on also leaves an existing con
   assert.equal(fs.readFileSync(cfgPath, "utf8"), before)
   assert.match(r.all, /--force/)
 })
+
+// Written after the 2026-12-11 documentation audit: --framework defaulted to
+// "nextjs" and beat detection, so an Astro project was told "Detected
+// framework: nextjs" and given nextjs settings.
+const withPackage = (deps) => {
+  const dir = project(null)
+  fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "site", dependencies: deps }))
+  return dir
+}
+const readConfig = (dir) => JSON.parse(fs.readFileSync(path.join(dir, "gtm.config.js"), "utf8").replace(/^module\.exports = /, "").replace(/;\s*$/, ""))
+
+test("init detects the framework from package.json and uses its folders", () => {
+  const dir = withPackage({ astro: "^5.0.0" })
+  const r = run(dir, "init", "--yes", "--skip-install", "--site-url", "https://acme.test")
+  assert.equal(r.status, 0, r.all)
+  assert.match(r.all, /Detected framework: astro/)
+  const cfg = readConfig(dir)
+  assert.equal(cfg.framework, "astro")
+  assert.equal(cfg.content.contentPath, "src/content", "Astro keeps content in src/content")
+  assert.equal(cfg.content.outputPath, "public", "robots.txt belongs in the folder Astro serves, not in its build output")
+})
+
+test("--framework beats detection, and is not reported as detected", () => {
+  const dir = withPackage({ astro: "^5.0.0" })
+  const r = run(dir, "init", "--yes", "--skip-install", "--site-url", "https://acme.test", "--framework", "nuxt")
+  assert.equal(readConfig(dir).framework, "nuxt")
+  assert.doesNotMatch(r.all, /Detected framework/)
+  assert.match(r.all, /--framework/)
+})
+
+test("with nothing to detect, init says so and falls back to nextjs settings", () => {
+  const dir = project(null)
+  const r = run(dir, "init", "--yes", "--skip-install", "--site-url", "https://acme.test")
+  assert.doesNotMatch(r.all, /Detected framework/, "nothing was detected")
+  assert.match(r.all, /No framework detected/)
+  const cfg = readConfig(dir)
+  assert.equal(cfg.framework, "nextjs")
+  assert.equal(cfg.content.contentPath, "content")
+  assert.equal(cfg.content.outputPath, "public")
+})
+
+test("a framework the toolkit has no settings for is recorded as custom", () => {
+  const dir = withPackage({ gatsby: "^5.0.0" })
+  run(dir, "init", "--yes", "--skip-install", "--site-url", "https://acme.test")
+  const cfg = readConfig(dir)
+  assert.equal(cfg.framework, "custom")
+  assert.equal(cfg.content.outputPath, "static", "Gatsby serves static/")
+})
