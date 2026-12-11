@@ -19,6 +19,7 @@
 - `suggestions --max-per-file <n>` limits the plan to the n most important items for each file. The flag was accepted and ignored.
 - `fix` and `suggestions` on a clean project report nothing to do. A ready-made assistant prompt was added for every file and counted as a problem, so a project with no findings still showed "Manual review: 2".
 - `.mdx` posts pass the file-name rule (SEO-006). The rule accepted only `.md`, so every `.mdx` post failed it although `.mdx` files are linted.
+- The AI overview keyword export (`reports/ai-overview-keywords.csv`, written by `generate` when Search Console is connected) no longer fails on every run. Its default filter starts with `(?i)`, which Search Console accepts and JavaScript does not, and the export checked the filter with JavaScript before sending it. The filter is now checked without the flag group and sent with it.
 
 ### Added
 - `generate --force` writes the chosen files again when they exist: `robots.txt`, `sitemap.xml`, `llms.txt`, `seo/meta-tags.json` and `reports/keywords.md`. Without the flag nothing is overwritten, as before, and the message for a skipped file names the flag. `reports/competitors.md` and `reports/target-audience.md` are notes a person writes and are never written twice.
