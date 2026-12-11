@@ -10,6 +10,7 @@ import ora from 'ora';
 import { lintContent, lintOptionsFromConfig } from '../core/seo-rules';
 import { applyAutoFixToContent, changedLines, fixContextFromConfig, ruleOfFix, type FixContext } from '../core/auto-fix';
 import type { ProjectLintOptions } from '../core/seo-rules';
+import { WORKSHEET_FILE, applyEntry, serializeWorksheet, worksheetEntries, worksheetHow, type Worksheet, type WorksheetEntry } from '../core/worksheet';
 
 interface FixExecutionResult {
   applied: FixSuggestion[];
@@ -25,6 +26,8 @@ interface FixCommandOptions {
   dryRun?: boolean;
   backup?: boolean;
   interactive?: boolean;
+  worksheet?: boolean | string;
+  apply?: string;
 }
 
 export function createFixCommand(): Command {
@@ -40,74 +43,24 @@ export function createFixCommand(): Command {
     .option('--dry-run', 'Show what would be changed without applying fixes')
     .option('--backup', 'Create backup of files before applying fixes')
     .option('--interactive', 'Review each fix individually')
+    .option('--worksheet [file]', `After fixing, list the problems that need words in a worksheet (default: ${WORKSHEET_FILE})`)
+    .option('--apply <file>', 'Write the answers from a filled-in worksheet into the posts')
     .action(async (contentPath: string, options: FixCommandOptions) => {
       try {
         const projectConfig = await loadConfig();
-        const fixContext = fixContextFromConfig(projectConfig);
         const lintOptions = lintOptionsFromConfig(projectConfig);
-        let executionPlan: ExecutionPlan;
 
-        // Check if execution plan exists
-        const planPath = path.resolve(options.plan);
-        if (await fs.pathExists(planPath)) {
-          console.log(chalk.blue('📋 Loading existing execution plan...'));
-          executionPlan = (await loadExecutionPlan(planPath)) ?? (await generateNewExecutionPlan(contentPath));
-        } else {
-          console.log(chalk.yellow('📝 No execution plan found. Generating new suggestions...'));
-          executionPlan = await generateNewExecutionPlan(contentPath);
+        if (options.apply) {
+          process.exitCode = await applyWorksheet(options.apply, lintOptions);
+          return;
         }
 
-        // Display execution plan summary
-        displayExecutionSummary(executionPlan);
+        await runFixes(contentPath, options, fixContextFromConfig(projectConfig), lintOptions);
 
-        // Filter fixes based on options
-        const eligibleFixes = filterFixes(executionPlan.fixes, {
-          confidence: options.confidence,
-          priority: options.priority,
-          autoFixableOnly: options.auto
-        });
-
-        if (eligibleFixes.length === 0) {
-          console.log(chalk.yellow('⚠️  No fixes match the specified criteria.'));
-          process.exit(0);
+        if (options.worksheet && !options.dryRun) {
+          const file = typeof options.worksheet === 'string' ? options.worksheet : WORKSHEET_FILE;
+          await writeWorksheet(contentPath, file, projectConfig, lintOptions);
         }
-
-        console.log(chalk.green(`\n✅ Found ${eligibleFixes.length} eligible fixes`));
-
-        // Show what will be changed
-        if (options.dryRun) {
-          await showDryRunPreview(eligibleFixes, fixContext);
-          process.exit(0);
-        }
-
-        // Get user confirmation
-        if (!options.auto) {
-          const shouldProceed = await confirmExecution(eligibleFixes, Boolean(options.interactive));
-          if (!shouldProceed) {
-            console.log(chalk.yellow('❌ Execution cancelled by user'));
-            process.exit(0);
-          }
-        }
-
-        // Create backups if requested
-        if (options.backup) {
-          await createBackups(eligibleFixes);
-        }
-
-        // Execute fixes
-        const results = await executeFixes(eligibleFixes, fixContext, lintOptions);
-
-        // Display results
-        displayExecutionResults(results);
-
-        // Generate post-execution report
-        await generatePostExecutionReport(results, executionPlan);
-
-        // A fix that was promised and could not be applied is a failure.
-        if (results.failed.length > 0) {
-          process.exitCode = 1;
-        }
-
       } catch (error) {
         console.error(chalk.red('❌ Fix execution failed:'), error);
         process.exit(1);
@@ -115,6 +68,133 @@ export function createFixCommand(): Command {
     });
 
   return cmd;
+}
+
+// The plan-based fixes: the ones the toolkit can make by itself.
+async function runFixes(contentPath: string, options: FixCommandOptions, fixContext: FixContext, lintOptions: ProjectLintOptions): Promise<void> {
+    let executionPlan: ExecutionPlan;
+
+    // Check if execution plan exists
+    const planPath = path.resolve(options.plan);
+    if (await fs.pathExists(planPath)) {
+      console.log(chalk.blue('📋 Loading existing execution plan...'));
+      executionPlan = (await loadExecutionPlan(planPath)) ?? (await generateNewExecutionPlan(contentPath));
+    } else {
+      console.log(chalk.yellow('📝 No execution plan found. Generating new suggestions...'));
+      executionPlan = await generateNewExecutionPlan(contentPath);
+    }
+
+    // Display execution plan summary
+    displayExecutionSummary(executionPlan);
+
+    // Filter fixes based on options
+    const eligibleFixes = filterFixes(executionPlan.fixes, {
+      confidence: options.confidence,
+      priority: options.priority,
+      autoFixableOnly: options.auto
+    });
+
+    if (eligibleFixes.length === 0) {
+      console.log(chalk.yellow('⚠️  No fixes match the specified criteria.'));
+      return;
+    }
+
+    console.log(chalk.green(`\n✅ Found ${eligibleFixes.length} eligible fixes`));
+
+    // Show what will be changed
+    if (options.dryRun) {
+      await showDryRunPreview(eligibleFixes, fixContext);
+      return;
+    }
+
+    // Get user confirmation
+    if (!options.auto) {
+      const shouldProceed = await confirmExecution(eligibleFixes, Boolean(options.interactive));
+      if (!shouldProceed) {
+        console.log(chalk.yellow('❌ Execution cancelled by user'));
+        return;
+      }
+    }
+
+    // Create backups if requested
+    if (options.backup) {
+      await createBackups(eligibleFixes);
+    }
+
+    // Execute fixes
+    const results = await executeFixes(eligibleFixes, fixContext, lintOptions);
+
+    // Display results
+    displayExecutionResults(results);
+
+    // Generate post-execution report
+    await generatePostExecutionReport(results, executionPlan);
+
+    // A fix that was promised and could not be applied is a failure.
+    if (results.failed.length > 0) {
+      process.exitCode = 1;
+    }
+}
+
+// The problems that need words, written to a worksheet and printed, so a
+// writer (or a coding agent) can answer without opening the posts.
+async function writeWorksheet(contentPath: string, file: string, config: any, lintOptions: ProjectLintOptions): Promise<void> {
+  const contentFiles = await loadContentFiles(contentPath, { extensions: config.content?.extensions || ['.md', '.mdx'] });
+  const fixes: WorksheetEntry[] = [];
+  for (const contentFile of contentFiles) {
+    const relative = path.relative(process.cwd(), contentFile.path) || contentFile.path;
+    fixes.push(...worksheetEntries(await fs.readFile(contentFile.path, 'utf-8'), relative, lintOptions));
+  }
+  const text = serializeWorksheet({ how: worksheetHow(file), fixes });
+  await fs.writeFile(path.resolve(file), text, 'utf-8');
+  console.log(`\n${fixes.length} ${fixes.length === 1 ? 'problem needs' : 'problems need'} words. Worksheet: ${file}`);
+  if (fixes.length > 0) console.log(text.trimEnd());
+}
+
+// Writes the answers into the posts. An answer that still breaks its rule is
+// not written; it goes back into the worksheet with the reason. Returns the
+// exit code: 1 when an answer was refused.
+async function applyWorksheet(file: string, lintOptions: ProjectLintOptions): Promise<number> {
+  const sheetPath = path.resolve(file);
+  if (!(await fs.pathExists(sheetPath))) {
+    console.error(`No worksheet at ${file}. Create one with: gtm-toolkit fix <path> --auto --worksheet`);
+    return 1;
+  }
+  const sheet: Worksheet = JSON.parse(await fs.readFile(sheetPath, 'utf-8'));
+  const contents = new Map<string, string>();
+  const left: WorksheetEntry[] = [];
+  let applied = 0;
+  let refused = 0;
+
+  for (const entry of sheet.fixes ?? []) {
+    const { refused: _previous, ...clean } = entry;
+    if (entry.replacement === null || entry.replacement === undefined) {
+      left.push(clean);
+      continue;
+    }
+    const filePath = path.resolve(entry.file);
+    if (!contents.has(filePath)) {
+      contents.set(filePath, (await fs.pathExists(filePath)) ? await fs.readFile(filePath, 'utf-8') : '');
+    }
+    const result = (await fs.pathExists(filePath)) ? applyEntry(contents.get(filePath) as string, entry, lintOptions) : { refused: 'the file does not exist' };
+    if ('refused' in result) {
+      refused++;
+      left.push({ ...clean, replacement: null, refused: result.refused });
+      console.log(`${entry.file}: ${entry.rule} not written: ${result.refused}`);
+    } else {
+      applied++;
+      contents.set(filePath, result.content);
+    }
+  }
+
+  for (const [filePath, content] of contents) {
+    if (content) await fs.writeFile(filePath, content, 'utf-8');
+  }
+  await fs.writeFile(sheetPath, serializeWorksheet({ how: worksheetHow(file), fixes: left }), 'utf-8');
+
+  const unanswered = left.length - refused;
+  console.log(`${applied} written, ${refused} not written, ${unanswered} unanswered${left.length > 0 ? `. Left in ${file}` : ''}`);
+  return refused > 0 ? 1 : 0;
 }
 
 // The plan as data. A markdown plan is read from the JSON file that

@@ -5,6 +5,7 @@
 - `evals/promise`: every promise the README and docs make, as a check that scores any version of the toolkit. 0.5.4 keeps 10 of 26; this release keeps 26 of 26, and `npm test` holds it there.
 - `funnel.ctaUrl` in the config adds rule GTM-001: every post links to the call to action. With `funnel.ctaLine` set, `fix --auto` appends that line to posts that lack the link.
 - `generate --llms` writes `llms.txt`, the site index AI assistants read: each post with its address, date and summary, and the call to action. `generate --all` includes it.
+- `fix --worksheet` lists the problems that need words (title, summary, alt text, placeholder text, a missing internal link or call to action) in `gtm-fixes.json`, each with the current text. `fix --apply gtm-fixes.json` writes the answers into the posts and refuses any answer that still breaks its rule.
 - `guide` prints the whole workflow and every rule on one screen, for people in a hurry and for coding agents.
 - `lint --format compact` prints one line per problem, nothing for a clean file, and one summary line.
 - `fix` settles a date that can be read two ways (10/01/2025) from the file's date prefix, when the two agree.

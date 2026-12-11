@@ -41,6 +41,8 @@ const argv = process.argv.slice(2);
 const machineFormats = ['json', 'compact'];
 const wantsPlainOutput =
   argv[0] === 'guide' ||
+  // The worksheet is read and written by scripts and agents.
+  argv.some(arg => arg === '--apply' || arg.startsWith('--apply=') || arg === '--worksheet' || arg.startsWith('--worksheet=')) ||
   argv.some((arg, i) => machineFormats.some(f => arg === `--format=${f}`) || (machineFormats.includes(arg) && ['--format', '-f'].includes(argv[i - 1])));
 if (!wantsPlainOutput) {
   console.log(banner);
