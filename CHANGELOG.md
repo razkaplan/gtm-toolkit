@@ -18,6 +18,7 @@
 - The plan from `suggestions` recommends only commands that exist. It used to name `gtm-toolkit track --schedule weekly` and `gtm-toolkit audit --compare baseline.json`, which the CLI never had. A test now checks every command and flag the plan mentions against `--help`.
 - `suggestions --max-per-file <n>` limits the plan to the n most important items for each file. The flag was accepted and ignored.
 - `fix` and `suggestions` on a clean project report nothing to do. A ready-made assistant prompt was added for every file and counted as a problem, so a project with no findings still showed "Manual review: 2".
+- `.mdx` posts pass the file-name rule (SEO-006). The rule accepted only `.md`, so every `.mdx` post failed it although `.mdx` files are linted.
 
 ### Added
 - `generate --force` writes the chosen files again when they exist: `robots.txt`, `sitemap.xml`, `llms.txt`, `seo/meta-tags.json` and `reports/keywords.md`. Without the flag nothing is overwritten, as before, and the message for a skipped file names the flag. `reports/competitors.md` and `reports/target-audience.md` are notes a person writes and are never written twice.

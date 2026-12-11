@@ -114,3 +114,14 @@ test("code blocks are not prose: a shell comment is not an H1 and example.com in
   const dir2 = project(CONFIG, { "2024-12-25-release-checklist.md": real })
   assert.deepEqual(failed(lintJson(dir2)).sort(), ["SEO-010", "SEO-031"])
 })
+
+// Written after the 2026-12-11 documentation audit: .mdx files are linted, and
+// the file-name rule accepted only .md, so every .mdx post failed SEO-006.
+test("an .mdx post with a dated file name passes the file-name rule", () => {
+  const dir = project(CONFIG, { "2024-12-25-release-checklist.mdx": GOOD_POST })
+  assert.deepEqual(failed(lintJson(dir)), [], "the quick-start post is as valid in .mdx as in .md")
+  const undated = project(CONFIG, { "release-checklist.mdx": GOOD_POST })
+  assert.deepEqual(failed(lintJson(undated)), ["SEO-006"], "the rule still asks for the date prefix")
+  const mismatch = project(CONFIG, { "2024-12-24-release-checklist.mdx": GOOD_POST })
+  assert.deepEqual(failed(lintJson(mismatch)), ["SEO-006"], "and still compares it with the frontmatter date")
+})
