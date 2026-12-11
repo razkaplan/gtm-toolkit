@@ -42,9 +42,7 @@ export function getDefaultConfig(): GTMConfig {
       sitemapUrl: 'https://example.com/sitemap.xml'
     },
     geo: {
-      enabled: true,
-      optimizeForAI: true,
-      structuredData: true
+      enabled: true
     }
   };
 }

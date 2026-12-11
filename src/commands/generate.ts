@@ -328,6 +328,21 @@ export function sitemapPages(config: GTMConfig): string[] {
 // Site-wide meta tag defaults, taken from gtm.config.js.
 export function buildMetaTemplate(config: GTMConfig) {
   const siteUrl = config.seo.siteUrl.replace(/\/+$/, '');
+  const handle = String(config.seo.twitterHandle ?? '').trim().replace(/^@+/, '');
+  const facebookAppId = String(config.seo.facebookAppId ?? '').trim();
+
+  // The analytics ids the project configured, for the code that builds the
+  // page head. A provider that is switched off is left out.
+  const analytics: Record<string, unknown> = {};
+  const ga4 = config.analytics?.ga4;
+  if (ga4?.measurementId && ga4.enabled !== false) {
+    analytics.ga4 = { measurementId: ga4.measurementId };
+  }
+  const posthog = config.analytics?.posthog;
+  if (posthog?.apiKey && posthog.enabled !== false) {
+    analytics.posthog = { apiKey: posthog.apiKey, host: posthog.host };
+  }
+
   return {
     title: config.seo.defaultTitle,
     titleTemplate: `%s | ${config.seo.siteName}`,
@@ -342,9 +357,12 @@ export function buildMetaTemplate(config: GTMConfig) {
     },
     twitter: {
       card: 'summary_large_image',
+      ...(handle ? { site: `@${handle}` } : {}),
       title: config.seo.defaultTitle,
       description: config.seo.defaultDescription
     },
+    ...(facebookAppId ? { facebook: { appId: facebookAppId } } : {}),
+    ...(Object.keys(analytics).length > 0 ? { analytics } : {}),
     robots: 'index, follow'
   };
 }

@@ -40,6 +40,10 @@
 - `init` no longer asks for a Gemini API key and never writes one into `gtm.config.js`, a file that is committed. `analyze --keywords` reads the key from the `GEMINI_API_KEY` environment variable. `ai.apiKey` in an existing config is still read. If your config holds a key and the file is in git, move the key to the environment and rotate it.
 - `sitemap.xml` lists the home page, the posts, and the pages named in the new `sitemap.pages` config key. It used to list `/about`, `/services`, `/blog` and `/contact` for every site, whether or not the site had them. If your site has those pages, add them: `sitemap: { pages: ['/about', '/blog'] }`.
 - Sitemap priority no longer depends on the category. Posts in "gtm", "SEO" and "OUT-OF-STEALTH" got +0.1, a leftover from the author's own site.
+- `init` writes only config keys that a command reads. `content.blogPath`, `geo.optimizeForAI`, `geo.structuredData` and `ai.assistant` were written and documented, and nothing read them. They are gone from new configs and from the README. An existing config that has them still loads; the keys are ignored, as they always were.
+- `seo.twitterHandle` and `seo.facebookAppId` are read: `generate --meta` writes them into `seo/meta-tags.json` as `twitter.site` and `facebook.appId`.
+- `analytics.ga4` and `analytics.posthog` are read: `generate --meta` writes the ids into `seo/meta-tags.json` under `analytics`, for the code that builds the page head. A provider with `enabled: false` is left out.
+- `ai.model` is read: it picks the Gemini model for `analyze --keywords`. The client had `gemini-pro` hard-coded, a name Google no longer lists. The default is now the `gemini-flash-latest` alias.
 
 ## [0.6.0] - 2026-12-10
 

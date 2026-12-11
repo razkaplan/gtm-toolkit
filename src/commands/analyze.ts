@@ -11,7 +11,7 @@ import { writeFileSync, readFileSync } from 'fs';
 import path from 'path';
 import { loadConfig } from '../utils/config';
 import { loadContentFiles } from '../utils/content-loader';
-import { aiApiKey } from '../utils/ai-key';
+import { aiApiKey, aiModel } from '../utils/ai-key';
 
 interface AnalyzeCommandOptions {
   competitor?: string;
@@ -138,7 +138,8 @@ async function researchKeywords(topic: string): Promise<Record<string, unknown> 
   const keywordsTool = new KeywordsResearchTool({
     siteUrl,
     gscCredentials: credentials,
-    aiAssistantKey: aiKey
+    aiAssistantKey: aiKey,
+    aiModel: aiModel(config)
   });
 
   try {
